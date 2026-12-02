@@ -46,4 +46,13 @@ public interface ICodeSourceReader
         Stream source,
         CodeSourceOptions? options = null,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Lists the sheets in a workbook together with the first few rows of each, so the user can
+    /// choose a sheet and column before importing instead of having to remember their names.
+    /// </summary>
+    Task<IReadOnlyList<SheetPreview>> ListSheetsAsync(
+        Stream source,
+        int previewRowCount = 5,
+        CancellationToken ct = default);
 }

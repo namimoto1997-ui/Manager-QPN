@@ -46,4 +46,18 @@ public sealed class ExcelCodeSourceReaderTests
         var values = await new ExcelCodeSourceReader().ReadCodesAsync(stream, new CodeSourceOptions(SheetName: "Missing"));
         Assert.Empty(values);
     }
+
+    [Fact]
+    public async Task ListSheetsAsync_returns_sheet_names_and_preview_rows()
+    {
+        using var stream = BuildWorkbook();
+        var sheets = await new ExcelCodeSourceReader().ListSheetsAsync(stream, previewRowCount: 2);
+
+        var sheet = Assert.Single(sheets);
+        Assert.Equal("QPN", sheet.Name);
+        Assert.Equal(4, sheet.RowCount);
+        Assert.True(sheet.ColumnCount >= 1);
+        Assert.Equal(2, sheet.PreviewRows.Count);
+        Assert.Contains(sheet.PreviewRows.SelectMany(r => r), v => v == "261130004-VOC");
+    }
 }

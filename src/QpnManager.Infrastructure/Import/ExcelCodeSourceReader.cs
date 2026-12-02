@@ -22,6 +22,57 @@ public sealed class ExcelCodeSourceReader : ICodeSourceReader
         }
     }
 
+    public Task<IReadOnlyList<SheetPreview>> ListSheetsAsync(
+        Stream source,
+        int previewRowCount = 5,
+        CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        if (!source.CanRead)
+        {
+            throw new ArgumentException("The source stream is not readable.", nameof(source));
+        }
+
+        if (previewRowCount < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(previewRowCount), previewRowCount, "Preview row count must not be negative.");
+        }
+
+        var previews = new List<SheetPreview>();
+        using var reader = ExcelReaderFactory.CreateReader(
+            source,
+            new ExcelReaderConfiguration { LeaveOpen = true });
+
+        do
+        {
+            ct.ThrowIfCancellationRequested();
+            var previewRows = new List<IReadOnlyList<string?>>();
+            var totalRows = 0;
+            var columnCount = reader.FieldCount;
+
+            while (reader.Read())
+            {
+                ct.ThrowIfCancellationRequested();
+                totalRows++;
+                if (previewRows.Count < previewRowCount)
+                {
+                    var values = new string?[columnCount];
+                    for (var index = 0; index < columnCount; index++)
+                    {
+                        values[index] = Format(reader.IsDBNull(index) ? null : reader.GetValue(index));
+                    }
+
+                    previewRows.Add(values);
+                }
+            }
+
+            previews.Add(new SheetPreview(reader.Name, totalRows, columnCount, previewRows));
+        }
+        while (reader.NextResult());
+
+        return Task.FromResult<IReadOnlyList<SheetPreview>>(previews);
+    }
+
     public Task<IReadOnlyList<string>> ReadCodesAsync(
         Stream source,
         CodeSourceOptions? options = null,

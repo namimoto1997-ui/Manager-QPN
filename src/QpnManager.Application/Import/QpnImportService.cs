@@ -19,6 +19,13 @@ public sealed class QpnImportService
         _clock = clock ?? SystemClock.Instance;
     }
 
+    /// <summary>
+    /// Safely undoes a committed batch. Only records that are still unused (no document link and no
+    /// structured details or note) are deleted; the batch is marked as undone. Returns the count.
+    /// </summary>
+    public Task<int> UndoAsync(long batchId, CancellationToken ct = default)
+        => _repository.UndoImportBatchAsync(batchId, _clock.UtcNow, ct);
+
     public Task<QpnImportPreview> PreviewPasteAsync(string? text, CancellationToken ct = default)
         => PreviewAsync(QpnImportNormalization.SplitPastedText(text), "paste", ct);
 

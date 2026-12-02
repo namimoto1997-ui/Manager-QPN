@@ -47,4 +47,11 @@ public interface IQpnRepository
     Task<IReadOnlyList<QpnRecord>> ListAsync(int limit, int offset, CancellationToken ct = default);
 
     Task<int> CountAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// Safely undoes an import batch: deletes only the records that batch inserted and that have no
+    /// document link and no structured details (or note) yet. Records already in use are preserved,
+    /// and the batch is marked as undone. Returns the number of records deleted.
+    /// </summary>
+    Task<int> UndoImportBatchAsync(long batchId, DateTimeOffset undoneAt, CancellationToken ct = default);
 }

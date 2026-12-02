@@ -49,3 +49,13 @@ public sealed record QpnImportResult(
     int Skipped,
     int Invalid,
     IReadOnlyList<string> InsertedCodes);
+
+/// <summary>
+/// A sheet in a workbook, with enough of its first rows to let the user choose the right sheet and
+/// column before importing. No document content is modified.
+/// </summary>
+public sealed record SheetPreview(
+    string Name,
+    int RowCount,
+    int ColumnCount,
+    IReadOnlyList<IReadOnlyList<string?>> PreviewRows);

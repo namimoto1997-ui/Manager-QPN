@@ -92,6 +92,8 @@ internal sealed class FakeQpnRepository : IQpnRepository
 
     public Task<int> CountAsync(CancellationToken ct = default) => Task.FromResult(_records.Count);
 
+    public Task<int> UndoImportBatchAsync(long batchId, DateTimeOffset undoneAt, CancellationToken ct = default) => Task.FromResult(0);
+
     public void Seed(QpnIdentifier identifier, string? note = null, DocumentCompleteness completeness = DocumentCompleteness.MissingCountermeasure)
     {
         Notes[identifier.Code] = note;

@@ -308,6 +308,55 @@ public sealed class SqliteQpnRepository : IQpnRepository
         return Convert.ToInt32(await cmd.ExecuteScalarAsync(ct), CultureInfo.InvariantCulture);
     }
 
+    public async Task<int> UndoImportBatchAsync(long batchId, DateTimeOffset undoneAt, CancellationToken ct = default)
+    {
+        await using var connection = await _factory.OpenAsync(ct);
+        await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(ct);
+
+        int deleted;
+        await using (var delete = connection.CreateCommand())
+        {
+            delete.Transaction = transaction;
+            delete.CommandText = """
+                DELETE FROM qpn_records
+                 WHERE id IN (
+                     SELECT qpn_id FROM import_batch_items
+                      WHERE batch_id = $batch AND qpn_id IS NOT NULL
+                 )
+                   AND NOT EXISTS (
+                       SELECT 1 FROM qpn_file_links l WHERE l.qpn_id = qpn_records.id
+                   )
+                   AND note IS NULL
+                   AND model IS NULL
+                   AND part_number IS NULL
+                   AND customer IS NULL
+                   AND process IS NULL
+                   AND occurred_on IS NULL
+                   AND defect IS NULL
+                   AND quantity IS NULL
+                   AND cause IS NULL;
+                """;
+            delete.Parameters.AddWithValue("$batch", batchId);
+            deleted = await delete.ExecuteNonQueryAsync(ct);
+        }
+
+        await using (var update = connection.CreateCommand())
+        {
+            update.Transaction = transaction;
+            update.CommandText = """
+                UPDATE import_batches
+                   SET status = 'Undone', completed_at = $completed
+                 WHERE id = $id;
+                """;
+            update.Parameters.AddWithValue("$id", batchId);
+            update.Parameters.AddWithValue("$completed", undoneAt.ToString("O"));
+            await update.ExecuteNonQueryAsync(ct);
+        }
+
+        await transaction.CommitAsync(ct);
+        return deleted;
+    }
+
     private const string SelectColumns =
         "SELECT id, code, numeric_part, suffix, status, completeness, note, is_pinned, is_archived, created_at, updated_at";
 
