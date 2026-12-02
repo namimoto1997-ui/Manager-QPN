@@ -47,7 +47,11 @@ All notable changes. Format: Added / Changed / Fixed / Known limitations.
 - `MatchingIndexService` + `SqliteMatchingIndexStore`: exact links into `qpn_file_links`, near-miss rows into
   `matching_candidates`, automatic-link reconciliation that never touches confirmed links (D-024).
 - CLI benchmark pass (`cold`/`warm`/`after one change`) for 100k synthetic files.
-- Tests: 19 scanning/matching tests (temp folders, locked files, renames, watcher, link reconciliation).
+- `ScanService` reads every enabled `watch_folders` row and indexes it with the scanner; the hash path asks
+  `FileAvailabilityProbe` before reading content, so a locked/unreadable document becomes an unavailable row
+  while the unchanged-file fast path stays stat-only.
+- Tests: 23 scanning/matching tests (temp folders, locked files, renames, watcher, link reconciliation,
+  service-level scans over `watch_folders`).
 
 ### Changed
 - `QpnImportService.CommitAsync` persists the import with one batched insert (one connection, one transaction,

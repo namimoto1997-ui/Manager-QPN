@@ -30,6 +30,7 @@ internal sealed class ScanTestHarness : IDisposable
         QpnRepository.EnsureSchemaAsync().GetAwaiter().GetResult();
 
         FileIndex = new SqliteFileIndexStore(Factory);
+        WatchFolders = new SqliteWatchFolderStore(Factory);
         Source = new CountingFileSource(new LocalFileSource());
         Indexer = new FolderIndexer(FileIndex, Source, options: new ScanOptions { MinimumFileAge = MinimumFileAge });
         _matchingStore = new SqliteMatchingIndexStore(Factory);
@@ -46,6 +47,8 @@ internal sealed class ScanTestHarness : IDisposable
     public SqliteQpnRepository QpnRepository { get; }
 
     public SqliteFileIndexStore FileIndex { get; }
+
+    public SqliteWatchFolderStore WatchFolders { get; }
 
     public CountingFileSource Source { get; }
 
@@ -76,6 +79,13 @@ internal sealed class ScanTestHarness : IDisposable
 
     public async Task<IReadOnlyList<IndexedFile>> RowsAsync()
         => await FileIndex.ListUnderRootAsync(DocsPath, recursive: true);
+
+    public async Task<IReadOnlyList<IndexedFile>> RowsUnderRootAsync(string rootPath)
+        => await FileIndex.ListUnderRootAsync(rootPath, recursive: true);
+
+    /// <summary>The service facade the UI uses: recursive scan over every enabled watch folder.</summary>
+    public ScanService CreateScanService()
+        => new(FileIndex, Source, WatchFolders, options: new ScanOptions { MinimumFileAge = MinimumFileAge });
 
     public async Task<IndexedFile?> RowAsync(string path)
         => (await RowsAsync()).FirstOrDefault(r => r.Path == path);

@@ -21,12 +21,12 @@ Legend: status as in [REQUIREMENTS.md](REQUIREMENTS.md). "Test" names the verify
 | FR-206 | M02 | `DeadlineState` + `DeadlineRules` | `Overdue_when_the_due_date_is_in_the_past` | done |
 | FR-209a | M09 | `DeadlineStage` + `DeadlineRules.Next` | `Stage_sequence_follows_the_required_order` | done |
 | §3 countermeasure example | M02/M06 | matcher + completeness | `Japanese_filename_with_countermeasure_annotation...` | done |
-| FR-401 | M04 | `FolderIndexer` + `ScanService` | `Recursive_scan_indexes_nested_files_and_never_touches_the_sources`, 100k CLI benchmark | done |
+| FR-401 | M04 | `FolderIndexer` + `ScanService` | `Recursive_scan_indexes_nested_files_and_never_touches_the_sources`, `ScanAll_recurses_only_into_folders_registered_as_recursive`, 100k CLI benchmark | done |
 | FR-402 | M04 | `FileFingerprint`, size+mtime short-circuit | `Second_scan_reads_no_content_and_a_changed_file_is_re_fingerprinted` | done |
 | FR-403 | M04 | `OfficeTempFileFilter` | `Temporary_office_and_download_files_are_filtered` | done |
 | FR-404 | M04 | `FileAvailabilityProbe`, locked/unstable handling | `Locked_file_is_recorded_as_unavailable_without_a_hash`, `Real_file_held_with_FileShare_None...` | done |
 | FR-405 | M04 | rename matching on hash + size of a disappeared row | `Rename_updates_the_existing_row_and_keeps_its_identity`, `Copy_is_not_mistaken_for_a_rename` | done |
-| FR-501 | M05 | `FolderWatcher` (debounce, full-rescan escalation) | `Watcher_indexes_new_files_and_coalesces_the_burst_into_few_batches` | done (startup scan = `ScanService.ScanAllAsync`) |
+| FR-501 | M05 | `FolderWatcher` (debounce, full-rescan escalation) + `ScanService.ScanAllAsync` at startup | `Watcher_indexes_new_files_and_coalesces_the_burst_into_few_batches`, `ScanServiceTests` | done |
 | FR-502 | M05 | `is_available` maintained by `SqliteFileIndexStore` | `Deleted_file_is_kept_as_unavailable_and_reappears_when_restored` | done |
 | FR-601…605, 607 | M06 | `MatchingIndexService` + `SqliteMatchingIndexStore` | `Exact_links_are_recorded_and_suffix_never_links_to_the_plain_code` | done |
 | FR-608 | M06 | confirmed links never overwritten | `Confirmed_link_survives_a_rename_that_breaks_the_automatic_match` | done |

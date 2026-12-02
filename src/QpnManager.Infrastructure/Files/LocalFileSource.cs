@@ -31,6 +31,10 @@ public sealed class LocalFileSource : IFileSource
 
     public bool IsExcluded(string path) => OfficeTempFileFilter.IsTemporary(path);
 
+    /// <summary>
+    /// Size and last-write time without opening the file. This is the hot path of a warm scan (100k files),
+    /// so it deliberately does not probe availability: <c>stat</c> is enough and cannot block on a lock.
+    /// </summary>
     public FileStamp? TryReadStamp(string path)
     {
         try
@@ -55,13 +59,21 @@ public sealed class LocalFileSource : IFileSource
 
     public async Task<string?> TryComputeSha256Async(string path, CancellationToken ct = default)
     {
+        // Asked before reading any content: FileAvailabilityProbe is the single place that decides
+        // readable / locked / missing / no-permission, so a document open in Office is recorded as
+        // unavailable instead of disappearing from the index.
+        if (!FileAvailabilityProbe.Probe(path).IsAvailable)
+        {
+            return null;
+        }
+
         try
         {
             return await FileFingerprint.ComputeSha256Async(path, ct);
         }
         catch (IOException)
         {
-            // Locked by another program or vanished mid-read: the row is recorded as unavailable.
+            // Locked between the probe and the read, or vanished mid-read.
             return null;
         }
         catch (UnauthorizedAccessException)

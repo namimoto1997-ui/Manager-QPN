@@ -31,16 +31,26 @@ Document benchmark numbers in `PROJECT_STATUS.md`; expose `IScanService` for Ses
 
 | Task | Outcome | Evidence |
 |---|---|---|
-| T-201 recursive scanner | **done** | `FolderIndexerTests`, 100k files scanned in 33.2 s cold |
+| T-201 recursive scanner | **done** | `FolderIndexerTests` + `ScanServiceTests` over `watch_folders`, 100k files scanned in 33.2 s cold |
 | T-202 incremental scan | **done** | second pass reads no content (`HashCalls` unchanged in test); warm 100k in 4.4 s |
 | T-203 rename/delete | **done** | row keeps its id on rename; copies are not renames; deletion → `is_available = 0` |
-| T-204 watcher + reconciliation | **done** | `FolderWatcherTests`: burst of 5 writes coalesced, deleted file marked unavailable |
+| T-204 watcher + reconciliation | **done** | `FolderWatcherTests`: burst of 5 writes coalesced, deleted file marked unavailable; `ScanService.ScanAllAsync` is the startup reconciliation |
 | T-205 QPN ↔ file index | **done** | `MatchingIndexServiceTests`: 0 false exact links, candidates never linked |
 | T-206 benchmark | **done** | numbers and host in `PROJECT_STATUS.md` |
 
 Safety tests: temp Office files excluded before indexing; locked file (real `FileShare.None` handle and a
 scripted source) recorded as unavailable; a file whose stamp moves during hashing is re-hashed once and then
 deferred (D-023); no source file is written, renamed or deleted (content, size and mtime asserted unchanged).
+
+The scan path uses both existing helpers rather than private copies of their logic: `FileFingerprint` for the
+hash and `FileAvailabilityProbe` **before** any content is read, so a document open in Office becomes an
+unavailable row instead of silently leaving the index. The probe is deliberately not used on the unchanged-file
+fast path: that path only stats the file, which is what keeps a warm 20k-file pass at ~47 µs/file.
+
+`ScanServiceTests` exercise the service the UI will call, on Linux temp folders and a real SQLite file:
+recursion per `watch_folders` row (recursive folder indexes nested files, non-recursive does not), a disabled
+folder is skipped, temp files are counted and skipped while a locked file is indexed unavailable and restored
+once released, and a rename between two passes keeps the row id and hash.
 
 Delivered API for Session 04: `IScanService.ScanAllAsync` / `ScanFolderAsync`, `IWatchFolderStore` for the
 folder settings screen, `MatchingIndexService.IndexAllAsync` for the matching review screen.
