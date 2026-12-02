@@ -48,6 +48,8 @@ internal sealed class ScanTestHarness : IDisposable
 
     public SqliteFileIndexStore FileIndex { get; }
 
+    public SqliteMatchingIndexStore MatchingStore => _matchingStore;
+
     public SqliteWatchFolderStore WatchFolders { get; }
 
     public CountingFileSource Source { get; }

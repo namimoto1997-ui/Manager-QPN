@@ -7,6 +7,17 @@ namespace QpnManager.Application.Matching;
 /// <summary>One candidate row to persist. <c>Reason</c> is shown in the matching review screen.</summary>
 public sealed record MatchLink(long QpnId, long FileIndexId, string Method, double Score, string Reason);
 
+/// <summary>A candidate surfaced by the matcher for human review.</summary>
+public sealed record MatchingCandidate(
+    long QpnId,
+    long FileIndexId,
+    string QpnCode,
+    string FileName,
+    string Method,
+    double Score,
+    string? Reason,
+    DateTimeOffset CreatedAt);
+
 /// <summary>Persistence port for the matching result tables.</summary>
 public interface IMatchingIndexStore
 {
@@ -20,6 +31,29 @@ public interface IMatchingIndexStore
         IReadOnlyCollection<long> evaluatedFileIds,
         DateTimeOffset at,
         CancellationToken ct = default);
+
+    /// <summary>Lists candidates awaiting a human decision, optionally filtered.</summary>
+    Task<IReadOnlyList<MatchingCandidate>> ListCandidatesAsync(
+        long? qpnId = null,
+        long? fileIndexId = null,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Confirms a candidate as a real link: the row becomes <c>is_confirmed = 1</c> and the matcher
+    /// may never overwrite or delete it (D-008, FR-608). A history entry is written.
+    /// </summary>
+    Task ConfirmLinkAsync(long qpnId, long fileIndexId, string actor, string? reason, DateTimeOffset at, CancellationToken ct = default);
+
+    /// <summary>
+    /// Records a human rejection of a candidate and removes it from the pending list. The matcher may
+    /// still re-surface it later; the decision itself is preserved in <c>matching_history</c>.
+    /// </summary>
+    Task RejectCandidateAsync(long qpnId, long fileIndexId, string actor, string? reason, DateTimeOffset at, CancellationToken ct = default);
+
+    /// <summary>
+    /// Removes an existing link (automatic or confirmed) and records the decision in history.
+    /// </summary>
+    Task UnlinkAsync(long qpnId, long fileIndexId, string actor, string? reason, DateTimeOffset at, CancellationToken ct = default);
 }
 
 public sealed record MatchingIndexSummary(int FilesScanned, int ExactLinks, int Candidates, int UnlinkedFiles);
