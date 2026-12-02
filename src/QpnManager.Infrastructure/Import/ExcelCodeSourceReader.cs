@@ -34,11 +34,7 @@ public sealed class ExcelCodeSourceReader : ICodeSourceReader
         }
 
         options ??= new CodeSourceOptions();
-        var columnIndex = options.ResolveColumnIndex();
-        if (columnIndex is < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(options), "Column index must not be negative.");
-        }
+        var column = options.ResolveColumnIndex();
 
         var values = new List<string>();
         using var reader = ExcelReaderFactory.CreateReader(
@@ -54,29 +50,16 @@ public sealed class ExcelCodeSourceReader : ICodeSourceReader
                 continue;
             }
 
-            var first = columnIndex ?? 0;
-            var last = columnIndex ?? reader.FieldCount - 1;
+            // A selected column is read alone; without a selection every column is read.
+            var (first, last) = column is { } selected ? (selected, selected) : (0, reader.FieldCount - 1);
 
             while (reader.Read())
             {
-                for (var column = first; column <= last && column < reader.FieldCount; column++)
+                for (var index = first; index <= last && index < reader.FieldCount; index++)
                 {
-                    if (reader.IsDBNull(column))
+                    if (!reader.IsDBNull(index) && Format(reader.GetValue(index)) is { } text)
                     {
-                        continue;
-                    }
-
-                    var text = reader.GetValue(column) switch
-                    {
-                        null => null,
-                        double number => ((long)number).ToString(CultureInfo.InvariantCulture),
-                        DateTime date => date.ToString("yyyyMMdd", CultureInfo.InvariantCulture),
-                        _ => Convert.ToString(reader.GetValue(column), CultureInfo.InvariantCulture),
-                    };
-
-                    if (!string.IsNullOrWhiteSpace(text))
-                    {
-                        values.Add(text.Trim());
+                        values.Add(text);
                     }
                 }
             }
@@ -84,5 +67,18 @@ public sealed class ExcelCodeSourceReader : ICodeSourceReader
         while (reader.NextResult());
 
         return Task.FromResult<IReadOnlyList<string>>(values);
+    }
+
+    private static string? Format(object? value)
+    {
+        var text = value switch
+        {
+            null => null,
+            double number => ((long)number).ToString(CultureInfo.InvariantCulture),
+            DateTime date => date.ToString("yyyyMMdd", CultureInfo.InvariantCulture),
+            _ => Convert.ToString(value, CultureInfo.InvariantCulture),
+        };
+
+        return string.IsNullOrWhiteSpace(text) ? null : text.Trim();
     }
 }

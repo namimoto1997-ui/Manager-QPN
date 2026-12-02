@@ -6,12 +6,17 @@ namespace QpnManager.Application.Import;
 /// </summary>
 public sealed record CodeSourceOptions(string? SheetName = null, int? ColumnIndex = null, string? ColumnLetter = null)
 {
-    /// <summary>Converts a spreadsheet letter ("A", "AB") to a zero-based column index.</summary>
+    /// <summary>
+    /// The zero-based column to read: <see cref="ColumnIndex"/> wins over <see cref="ColumnLetter"/>,
+    /// and <c>null</c> means every column. An invalid selection fails here, not in each reader.
+    /// </summary>
     public int? ResolveColumnIndex()
     {
-        if (ColumnIndex is not null)
+        if (ColumnIndex is { } explicitIndex)
         {
-            return ColumnIndex;
+            return explicitIndex >= 0
+                ? explicitIndex
+                : throw new ArgumentOutOfRangeException(nameof(ColumnIndex), explicitIndex, "Column index must not be negative.");
         }
 
         if (string.IsNullOrWhiteSpace(ColumnLetter))

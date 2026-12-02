@@ -48,6 +48,10 @@ All notable changes. Format: Added / Changed / Fixed / Known limitations.
 
 ### Changed
 - Warm scans batch `last_seen_at` updates instead of one statement per file.
+- Review pass over the file engine and import readers: one digit-run scan in the corpus analyzer, three
+  scanner outcomes instead of four (a vanished file is deferred like an unstable one), a single-statement
+  recursive guard in the file-index query, static enumeration options, a single Excel cell-formatting path,
+  and column validation moved into `CodeSourceOptions`. No behaviour or ADR decision changed.
 
 ### Known limitations
 - WPF and Office COM are not compiled or tested on the Linux host.

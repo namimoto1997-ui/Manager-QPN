@@ -34,16 +34,12 @@ public sealed class SqliteFileIndexStore : IFileIndexStore
         cmd.CommandText = SelectColumns + """
              FROM file_index
              WHERE substr(path, 1, length($prefix)) = $prefix
-            """ + (recursive
-                ? string.Empty
-                : " AND instr(substr(path, length($prefix) + 1), $sep) = 0") + """
+               AND ($recursive = 1 OR instr(substr(path, length($prefix) + 1), $sep) = 0)
              ORDER BY path;
             """;
         cmd.Parameters.AddWithValue("$prefix", prefix);
-        if (!recursive)
-        {
-            cmd.Parameters.AddWithValue("$sep", separator.ToString());
-        }
+        cmd.Parameters.AddWithValue("$recursive", recursive ? 1 : 0);
+        cmd.Parameters.AddWithValue("$sep", separator.ToString());
 
         var files = new List<IndexedFile>();
         await using var reader = await cmd.ExecuteReaderAsync(ct);

@@ -16,6 +16,8 @@ namespace QpnManager.Tests.Infrastructure.Scanning;
 /// </summary>
 internal sealed class ScanTestHarness : IDisposable
 {
+    private readonly SqliteMatchingIndexStore _matchingStore;
+
     public ScanTestHarness(TimeSpan? minimumFileAge = null)
     {
         MinimumFileAge = minimumFileAge ?? TimeSpan.Zero;
@@ -30,7 +32,7 @@ internal sealed class ScanTestHarness : IDisposable
         FileIndex = new SqliteFileIndexStore(Factory);
         Source = new CountingFileSource(new LocalFileSource());
         Indexer = new FolderIndexer(FileIndex, Source, options: new ScanOptions { MinimumFileAge = MinimumFileAge });
-        MatchingStore = new SqliteMatchingIndexStore(Factory);
+        _matchingStore = new SqliteMatchingIndexStore(Factory);
     }
 
     public string Root { get; }
@@ -49,7 +51,6 @@ internal sealed class ScanTestHarness : IDisposable
 
     public FolderIndexer Indexer { get; }
 
-    public SqliteMatchingIndexStore MatchingStore { get; }
 
     public string Write(string relativePath, string content)
     {
@@ -92,7 +93,7 @@ internal sealed class ScanTestHarness : IDisposable
         return records;
     }
 
-    public MatchingIndexService CreateMatchingService() => new(QpnRepository, FileIndex, MatchingStore);
+    public MatchingIndexService CreateMatchingService() => new(QpnRepository, FileIndex, _matchingStore);
 
     /// <summary>Rows of <c>qpn_file_links</c> as (qpn code, file name, is_confirmed).</summary>
     public async Task<IReadOnlyList<(string QpnCode, string FileName, bool Confirmed)>> LinksAsync()
@@ -212,8 +213,6 @@ internal sealed class InMemoryFileIndexStore : IFileIndexStore
     private readonly List<IndexedFile> _rows = [];
     private long _nextId = 1;
 
-    public IReadOnlyList<FileIndexChange> LastChanges { get; private set; } = [];
-
     public IReadOnlyList<IndexedFile> Rows => _rows;
 
     public Task<IReadOnlyList<IndexedFile>> ListUnderRootAsync(string rootPath, bool recursive, CancellationToken ct = default)
@@ -224,7 +223,6 @@ internal sealed class InMemoryFileIndexStore : IFileIndexStore
 
     public Task ApplyAsync(IReadOnlyList<FileIndexChange> changes, DateTimeOffset seenAt, CancellationToken ct = default)
     {
-        LastChanges = changes;
         foreach (var change in changes)
         {
             var entry = change.Entry;

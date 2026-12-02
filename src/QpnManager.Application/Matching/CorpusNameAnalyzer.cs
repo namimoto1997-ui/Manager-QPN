@@ -44,22 +44,13 @@ public sealed class CorpusReport
         DigitLengths = lengths;
 
         var identifiers = files.SelectMany(f => f.Identifiers.Select(i => (File: f.FileName, Id: i))).ToList();
+        IdentifierCount = identifiers.Count;
 
-        AcceptedSuffixes = identifiers
+        AcceptedSuffixes = Summarize(identifiers
             .Where(x => x.Id.Suffix is not null)
-            .GroupBy(x => x.Id.Suffix!, StringComparer.Ordinal)
-            .Select(g => new TokenCount(g.Key, g.Count(), g.Select(x => x.File).OrderBy(n => n, StringComparer.Ordinal).First()))
-            .OrderByDescending(t => t.Count)
-            .ThenBy(t => t.Token, StringComparer.Ordinal)
-            .ToList();
+            .Select(x => (x.File, Token: x.Id.Suffix!)));
 
-        Labels = files
-            .SelectMany(f => f.Labels.Select(l => (File: f.FileName, Label: l)))
-            .GroupBy(x => x.Label.Token, StringComparer.Ordinal)
-            .Select(g => new TokenCount(g.Key, g.Count(), g.Select(x => x.File).OrderBy(n => n, StringComparer.Ordinal).First()))
-            .OrderByDescending(t => t.Count)
-            .ThenBy(t => t.Token, StringComparer.Ordinal)
-            .ToList();
+        Labels = Summarize(files.SelectMany(f => f.Labels.Select(l => (File: f.FileName, l.Token))));
 
         var separators = new SortedDictionary<string, int>(StringComparer.Ordinal);
         foreach (var separator in identifiers.Where(x => x.Id.Suffix is not null).Select(x => x.Id.Separator))
@@ -75,28 +66,25 @@ public sealed class CorpusReport
             .ToList();
 
         MultiIdentifierFiles = files.Where(f => f.Identifiers.Count > 1).Select(f => f.FileName).ToList();
-
         FilesWithoutIdentifier = files.Where(f => !f.HasIdentifier).Select(f => f.FileName).ToList();
 
         SharedNumbers = identifiers
             .GroupBy(x => x.Id.NumericPart, StringComparer.Ordinal)
-            .Select(g => new
-            {
-                NumericPart = g.Key,
-                Files = g.Select(x => x.File).Distinct(StringComparer.Ordinal).Count(),
-                Suffixes = g.Select(x => x.Id.Suffix ?? "(none)").Distinct(StringComparer.Ordinal).OrderBy(s => s, StringComparer.Ordinal).ToList(),
-            })
-            .Where(g => g.Files > 1)
-            .Select(g => new NumberGroup(g.NumericPart, g.Files, g.Suffixes))
+            .Select(g => new NumberGroup(
+                g.Key,
+                g.Select(x => x.File).Distinct(StringComparer.Ordinal).Count(),
+                g.Select(x => x.Id.Suffix ?? "(none)").Distinct(StringComparer.Ordinal).OrderBy(s => s, StringComparer.Ordinal).ToList()))
+            .Where(g => g.FileCount > 1)
             .OrderByDescending(g => g.FileCount)
             .ThenBy(g => g.NumericPart, StringComparer.Ordinal)
             .ToList();
 
-        var qpnLengths = identifiers.Select(x => x.Id.NumericPart.Length).ToList();
-        MinObservedDigits = qpnLengths.Count == 0 ? configuredMinDigits : qpnLengths.Min();
-        MaxObservedDigits = qpnLengths.Count == 0 ? configuredMaxDigits : qpnLengths.Max();
-        IdentifierCount = identifiers.Count;
-        OutOfRangeRuns = files.SelectMany(f => f.StandaloneDigitRuns).Count(l => l is >= 5 and <= 20 && (l < configuredMinDigits || l > configuredMaxDigits));
+        var lengthsOfIdentifiers = identifiers.Select(x => x.Id.NumericPart.Length).ToList();
+        MinObservedDigits = lengthsOfIdentifiers.Count == 0 ? configuredMinDigits : lengthsOfIdentifiers.Min();
+        MaxObservedDigits = lengthsOfIdentifiers.Count == 0 ? configuredMaxDigits : lengthsOfIdentifiers.Max();
+        OutOfRangeRuns = files
+            .SelectMany(f => f.StandaloneDigitRuns)
+            .Count(l => l is >= 5 and <= 20 && (l < configuredMinDigits || l > configuredMaxDigits));
     }
 
     public IReadOnlyList<CorpusFileObservation> Files { get; }
@@ -113,7 +101,7 @@ public sealed class CorpusReport
 
     public IReadOnlyList<string> FilesWithoutIdentifier { get; }
 
-    /// <summary>Standalone digit-run length → number of occurrences (4..20 digits).</summary>
+    /// <summary>Standalone digit-run length → occurrences (4..20 digits).</summary>
     public IReadOnlyDictionary<int, int> DigitLengths { get; }
 
     public IReadOnlyList<TokenCount> AcceptedSuffixes { get; }
@@ -139,6 +127,17 @@ public sealed class CorpusReport
 
     /// <summary>Suffixed names whose separator contains whitespace, e.g. <c>261130004 - VOC</c> (D-007).</summary>
     public int SpacedSuffixNames => SuffixSeparators.Where(kv => kv.Key.Any(char.IsWhiteSpace)).Sum(kv => kv.Value);
+
+    private static List<TokenCount> Summarize(IEnumerable<(string File, string Token)> items)
+        => items
+            .GroupBy(x => x.Token, StringComparer.Ordinal)
+            .Select(g => new TokenCount(
+                g.Key,
+                g.Count(),
+                g.Select(x => x.File).OrderBy(n => n, StringComparer.Ordinal).First()))
+            .OrderByDescending(t => t.Count)
+            .ThenBy(t => t.Token, StringComparer.Ordinal)
+            .ToList();
 }
 
 /// <summary>
@@ -148,13 +147,9 @@ public sealed class CorpusReport
 public sealed class CorpusNameAnalyzer
 {
     private readonly FilenameIdentifierScanner _scanner;
-    private readonly QpnCodeConventions _conventions;
 
     public CorpusNameAnalyzer(QpnCodeConventions? conventions = null)
-    {
-        _conventions = conventions ?? QpnCodeConventions.Default;
-        _scanner = new FilenameIdentifierScanner(_conventions);
-    }
+        => _scanner = new FilenameIdentifierScanner(conventions ?? QpnCodeConventions.Default);
 
     public CorpusReport Analyze(IEnumerable<string> pathsOrNames)
     {
@@ -164,12 +159,10 @@ public sealed class CorpusNameAnalyzer
         foreach (var raw in pathsOrNames)
         {
             var fileName = FilenameIdentifierScanner.LeafName(raw);
-            if (string.IsNullOrWhiteSpace(fileName))
+            if (!string.IsNullOrWhiteSpace(fileName))
             {
-                continue;
+                files.Add(AnalyzeFile(fileName));
             }
-
-            files.Add(AnalyzeFile(fileName));
         }
 
         return new CorpusReport(files, QpnIdentifier.MinDigits, QpnIdentifier.MaxDigits);
@@ -200,12 +193,8 @@ public sealed class CorpusNameAnalyzer
             }
         }
 
-        return new CorpusFileObservation(
-            fileName,
-            identifiers,
-            labels,
-            FindGluedTokens(normalized),
-            StandaloneDigitRuns(normalized));
+        var (runs, glued) = ScanDigitRuns(normalized);
+        return new CorpusFileObservation(fileName, identifiers, labels, glued, runs);
     }
 
     /// <summary>Reads the separator and the following letter token, e.g. <c>" - "</c> + <c>"VOC"</c>.</summary>
@@ -250,47 +239,15 @@ public sealed class CorpusNameAnalyzer
         return token.Length == 0 ? (string.Empty, string.Empty) : (name[start..tokenStart], token);
     }
 
-    /// <summary>Digit runs that the scanner silently skips because a letter follows them.</summary>
-    private static List<string> FindGluedTokens(string name)
-    {
-        var glued = new List<string>();
-        var i = 0;
-        while (i < name.Length)
-        {
-            if (!char.IsAsciiDigit(name[i]))
-            {
-                i++;
-                continue;
-            }
-
-            var start = i;
-            while (i < name.Length && char.IsAsciiDigit(name[i]))
-            {
-                i++;
-            }
-
-            var length = i - start;
-            if (length < QpnIdentifier.MinDigits || length > QpnIdentifier.MaxDigits || i >= name.Length || !char.IsLetter(name[i]))
-            {
-                continue;
-            }
-
-            var end = i;
-            while (end < name.Length && char.IsLetter(name[end]) && end - i < 4)
-            {
-                end++;
-            }
-
-            glued.Add(name[start..end]);
-        }
-
-        return glued;
-    }
-
-    /// <summary>Digit-run lengths the scanner itself would consider (right-glued runs excluded).</summary>
-    private static List<int> StandaloneDigitRuns(string name)
+    /// <summary>
+    /// One pass over the name: the lengths the scanner would consider, plus the digit runs it silently
+    /// skips because a letter is glued to them (<c>261130004A</c>, <c>261130004対策書</c>).
+    /// </summary>
+    private static (List<int> Lengths, List<string> Glued) ScanDigitRuns(string name)
     {
         var lengths = new List<int>();
+        var glued = new List<string>();
+
         var i = 0;
         while (i < name.Length)
         {
@@ -307,13 +264,29 @@ public sealed class CorpusNameAnalyzer
             }
 
             var length = i - start;
-            var gluedRight = i < name.Length && char.IsLetter(name[i]);
-            if (!gluedRight && length is >= 4 and <= 20)
+            var followedByLetter = i < name.Length && char.IsLetter(name[i]);
+
+            if (followedByLetter && length >= QpnIdentifier.MinDigits && length <= QpnIdentifier.MaxDigits)
             {
-                lengths.Add(length);
+                var end = i;
+                while (end < name.Length && char.IsLetter(name[end]) && end - i < 4)
+                {
+                    end++;
+                }
+
+                glued.Add(name[start..end]);
+                continue;
             }
+
+            // Glued runs are never standalone identifiers, whatever their length.
+            if (followedByLetter || length is < 4 or > 20)
+            {
+                continue;
+            }
+
+            lengths.Add(length);
         }
 
-        return lengths;
+        return (lengths, glued);
     }
 }

@@ -121,8 +121,8 @@ Console.WriteLine($"   record intact          : code={stillThere?.Code} status={
 
 Console.WriteLine();
 Console.WriteLine("5) Folder index scan — cold and warm benchmark (T-206)");
-var benchCount = args.FirstOrDefault(a => int.TryParse(a, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)) is { } benchArg
-    ? int.Parse(benchArg, CultureInfo.InvariantCulture)
+var benchCount = args.Length > 0 && int.TryParse(args[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var requestedCount)
+    ? requestedCount
     : 20_000;
 
 var benchRoot = Path.Combine(Path.GetTempPath(), "qpn-desk-bench", Guid.NewGuid().ToString("N"));

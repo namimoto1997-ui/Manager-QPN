@@ -131,17 +131,17 @@ public sealed class MatchingIndexService
                 }
 
                 // Same numeric part but a different suffix: a candidate for the review screen only (FR-607).
-                var candidateForNumber = scanned
-                    .Select(s => s.Identifier)
-                    .FirstOrDefault(i => byNumericPart.ContainsKey(i.NumericPart));
+                var numericPart = scanned
+                    .Select(s => s.Identifier.NumericPart)
+                    .FirstOrDefault(byNumericPart.ContainsKey);
 
-                if (candidateForNumber is null)
+                if (numericPart is null)
                 {
                     unlinked++;
                     continue;
                 }
 
-                foreach (var qpnId in byNumericPart[candidateForNumber.NumericPart].Take(3))
+                foreach (var qpnId in byNumericPart[numericPart].Take(3))
                 {
                     nearMisses.Add(new MatchLink(
                         qpnId,

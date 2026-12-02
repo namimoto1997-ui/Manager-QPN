@@ -136,15 +136,14 @@ public sealed class FolderIndexer
                     continue;
                 }
 
-                var probe = await ProbeAsync(path, stamp, ct);
-                switch (probe.Kind)
+                var (outcome, probeStamp, probeHash) = await ProbeAsync(path, stamp, ct);
+                switch (outcome)
                 {
-                    case HashProbeKind.Unstable:
-                    case HashProbeKind.Vanished:
-                        // Written while we were hashing: keep the old row, a later pass will catch up.
+                    case HashOutcome.Deferred:
+                        // Changed while hashing: keep the old row, a later pass will catch up.
                         unstable++;
                         continue;
-                    case HashProbeKind.Locked:
+                    case HashOutcome.Locked:
                         changes.Add(FileIndexChange.MarkUnavailable(existing));
                         locked++;
                         continue;
@@ -152,7 +151,7 @@ public sealed class FolderIndexer
 
                 changes.Add(FileIndexChange.Update(
                     existing.Id,
-                    new FileIndexEntry(path, fileName, extension, probe.Stamp.SizeBytes, probe.Stamp.ModifiedAt, probe.Hash, true)));
+                    new FileIndexEntry(path, fileName, extension, probeStamp.SizeBytes, probeStamp.ModifiedAt, probeHash, true)));
                 updated++;
                 continue;
             }
@@ -164,32 +163,31 @@ public sealed class FolderIndexer
                 continue;
             }
 
-            var newProbe = await ProbeAsync(path, stamp, ct);
-            switch (newProbe.Kind)
+            var (newOutcome, newStamp, newHash) = await ProbeAsync(path, stamp, ct);
+            switch (newOutcome)
             {
-                case HashProbeKind.Unstable:
-                case HashProbeKind.Vanished:
+                case HashOutcome.Deferred:
                     unstable++;
                     continue;
-                case HashProbeKind.Locked:
-                    changes.Add(FileIndexChange.Add(new FileIndexEntry(path, fileName, extension, newProbe.Stamp.SizeBytes, newProbe.Stamp.ModifiedAt, null, false)));
+                case HashOutcome.Locked:
+                    changes.Add(FileIndexChange.Add(new FileIndexEntry(path, fileName, extension, newStamp.SizeBytes, newStamp.ModifiedAt, null, false)));
                     locked++;
                     continue;
             }
 
-            if (options.DetectRenames && renamePool.TryGetValue((newProbe.Hash!, newProbe.Stamp.SizeBytes), out var queue) && queue.Count > 0)
+            if (options.DetectRenames && renamePool.TryGetValue((newHash!, newStamp.SizeBytes), out var queue) && queue.Count > 0)
             {
                 var previous = queue.Dequeue();
                 stillUnavailable.Remove(previous.Id);
                 changes.Add(FileIndexChange.Update(
                     previous.Id,
-                    new FileIndexEntry(path, fileName, extension, newProbe.Stamp.SizeBytes, newProbe.Stamp.ModifiedAt, newProbe.Hash, true)));
+                    new FileIndexEntry(path, fileName, extension, newStamp.SizeBytes, newStamp.ModifiedAt, newHash, true)));
                 renamed++;
                 continue;
             }
 
             changes.Add(FileIndexChange.Add(
-                new FileIndexEntry(path, fileName, extension, newProbe.Stamp.SizeBytes, newProbe.Stamp.ModifiedAt, newProbe.Hash, true)));
+                new FileIndexEntry(path, fileName, extension, newStamp.SizeBytes, newStamp.ModifiedAt, newHash, true)));
             added++;
         }
 
@@ -223,45 +221,36 @@ public sealed class FolderIndexer
     /// (a copy still running), the hash is discarded and retried a couple of times; a file that keeps
     /// changing is left for the next pass instead of entering the index with a partial fingerprint.
     /// </summary>
-    private async Task<HashProbe> ProbeAsync(string path, FileStamp stamp, CancellationToken ct)
+    private async Task<(HashOutcome Outcome, FileStamp Stamp, string? Hash)> ProbeAsync(string path, FileStamp stamp, CancellationToken ct)
     {
         for (var attempt = 0; attempt < HashAttempts; attempt++)
         {
             var hash = await _source.TryComputeSha256Async(path, ct);
             var after = _source.TryReadStamp(path);
 
+            // A file that vanished mid-scan is simply not indexed this pass, like one still being written.
             if (after is null)
             {
-                return HashProbe.Vanished(stamp);
+                return (HashOutcome.Deferred, stamp, null);
             }
 
             if (after.Value.SizeBytes == stamp.SizeBytes && after.Value.ModifiedAt == stamp.ModifiedAt)
             {
-                return hash is null ? HashProbe.Locked(stamp) : HashProbe.Hashed(stamp, hash);
+                return hash is null
+                    ? (HashOutcome.Locked, stamp, null)
+                    : (HashOutcome.Hashed, stamp, hash);
             }
 
             stamp = after.Value;
         }
 
-        return HashProbe.Unstable(stamp);
+        return (HashOutcome.Deferred, stamp, null);
     }
 
-    private sealed record HashProbe(HashProbeKind Kind, FileStamp Stamp, string? Hash)
-    {
-        public static HashProbe Hashed(FileStamp stamp, string hash) => new(HashProbeKind.Hashed, stamp, hash);
-
-        public static HashProbe Locked(FileStamp stamp) => new(HashProbeKind.Locked, stamp, null);
-
-        public static HashProbe Unstable(FileStamp stamp) => new(HashProbeKind.Unstable, stamp, null);
-
-        public static HashProbe Vanished(FileStamp stamp) => new(HashProbeKind.Vanished, stamp, null);
-    }
-
-    private enum HashProbeKind
+    private enum HashOutcome
     {
         Hashed,
         Locked,
-        Unstable,
-        Vanished,
+        Deferred,
     }
 }

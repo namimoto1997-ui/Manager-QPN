@@ -8,20 +8,26 @@ namespace QpnManager.Infrastructure.Files;
 /// </summary>
 public sealed class LocalFileSource : IFileSource
 {
-    private static readonly EnumerationOptions Options = new()
+    // Symlinks are never followed: a link loop would hang the scan, and a link is not a document.
+    private static readonly EnumerationOptions Shallow = new()
     {
         RecurseSubdirectories = false,
         IgnoreInaccessible = true,
-        // Never follow symbolic links: a link loop would hang the scan, and links are not documents.
         AttributesToSkip = FileAttributes.ReparsePoint,
         ReturnSpecialDirectories = false,
     };
 
-    public IEnumerable<string> EnumerateFiles(string rootPath, bool recursive)
+    private static readonly EnumerationOptions Deep = new()
     {
-        var options = recursive ? WithRecursion() : Options;
-        return Directory.EnumerateFiles(rootPath, "*", options);
-    }
+        RecurseSubdirectories = true,
+        IgnoreInaccessible = true,
+        AttributesToSkip = FileAttributes.ReparsePoint,
+        ReturnSpecialDirectories = false,
+        MatchType = MatchType.Simple,
+    };
+
+    public IEnumerable<string> EnumerateFiles(string rootPath, bool recursive)
+        => Directory.EnumerateFiles(rootPath, "*", recursive ? Deep : Shallow);
 
     public bool IsExcluded(string path) => OfficeTempFileFilter.IsTemporary(path);
 
@@ -64,12 +70,4 @@ public sealed class LocalFileSource : IFileSource
         }
     }
 
-    private static EnumerationOptions WithRecursion() => new()
-    {
-        RecurseSubdirectories = true,
-        IgnoreInaccessible = true,
-        AttributesToSkip = FileAttributes.ReparsePoint,
-        ReturnSpecialDirectories = false,
-        MatchType = MatchType.Simple,
-    };
 }
