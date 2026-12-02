@@ -1,0 +1,43 @@
+# ---- Build output ----
+bin/
+obj/
+publish/
+artifacts/
+*.user
+*.suo
+TestResults/
+coverage*.xml
+*.trx
+
+# ---- Local runtime data (never commit) ----
+data/
+cache/
+logs/
+backups/
+models/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# ---- Confidential source material ----
+# Real QPN / countermeasure documents must never enter the repository.
+samples_real/
+docs/reference/
+*.pptx
+*.xlsx
+*.xls
+*.docx
+*.pdf
+!docs/**/*.json
+!docs/**/*.csv
+
+# ---- Tooling ----
+.vs/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+!logs/.gitkeep
