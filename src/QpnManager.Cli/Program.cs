@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text;
 using Microsoft.Data.Sqlite;
 using QpnManager.Application.Import;
+using QpnManager.Cli;
 using QpnManager.Application.Scanning;
 using QpnManager.Domain.Matching;
 using QpnManager.Domain.Qpn;
@@ -17,6 +18,12 @@ Console.WriteLine($"runtime      : {Environment.Version}");
 Console.WriteLine($"os           : {Environment.OSVersion.VersionString}");
 Console.WriteLine($"culture      : {System.Globalization.CultureInfo.CurrentCulture.Name}");
 Console.WriteLine();
+
+// `corpus [folder]` reviews real file names only; the rest of this harness is the smoke + benchmark run.
+if (args.Length > 0 && string.Equals(args[0], "corpus", StringComparison.OrdinalIgnoreCase))
+{
+    return CorpusReportCommand.Run(args.Length > 1 ? args[1] : "samples_real");
+}
 
 Console.WriteLine("1) Identifier parsing");
 foreach (var raw in new[] { "261130004-VOC", "261121001", "261130004", "261130004-voc", " 261130004 ", "2611300", "261130004-VOC-2" })
