@@ -1,7 +1,13 @@
+using System.Diagnostics;
+using System.Globalization;
 using System.Text;
+using Microsoft.Data.Sqlite;
 using QpnManager.Application.Import;
+using QpnManager.Application.Scanning;
 using QpnManager.Domain.Matching;
 using QpnManager.Domain.Qpn;
+using QpnManager.Infrastructure.Files;
+using QpnManager.Infrastructure.Scanning;
 using QpnManager.Infrastructure.Sqlite;
 
 Console.OutputEncoding = Encoding.UTF8;
@@ -105,6 +111,58 @@ var loadedDetails = await repository.GetDetailsAsync("261121001");
 Console.WriteLine($"   details after          : {loadedDetails?.Model} / {loadedDetails?.PartNumber} / {loadedDetails?.Quantity}");
 var stillThere = await repository.FindAsync("261121001");
 Console.WriteLine($"   record intact          : code={stillThere?.Code} status={stillThere?.Status}");
+
+Console.WriteLine();
+Console.WriteLine("5) Folder index scan — cold and warm benchmark (T-206)");
+var benchCount = args.FirstOrDefault(a => int.TryParse(a, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)) is { } benchArg
+    ? int.Parse(benchArg, CultureInfo.InvariantCulture)
+    : 20_000;
+
+var benchRoot = Path.Combine(Path.GetTempPath(), "qpn-desk-bench", Guid.NewGuid().ToString("N"));
+var benchDocs = Path.Combine(benchRoot, "docs");
+Directory.CreateDirectory(benchDocs);
+
+var createTimer = Stopwatch.StartNew();
+for (var i = 0; i < benchCount; i++)
+{
+    var folder = Path.Combine(benchDocs, $"group-{i % 100:000}");
+    if (i < 100)
+    {
+        Directory.CreateDirectory(folder);
+    }
+
+    await File.WriteAllTextAsync(Path.Combine(folder, $"{261_000_000 + i:000000000}.pptx"), $"synthetic document {i}");
+}
+
+createTimer.Stop();
+Console.WriteLine($"   files created   : {benchCount} in {createTimer.ElapsedMilliseconds} ms");
+
+var benchFactory = new SqliteConnectionFactory(Path.Combine(benchRoot, "data", "bench.db"));
+await new SqliteQpnRepository(benchFactory).EnsureSchemaAsync();
+var benchStore = new SqliteFileIndexStore(benchFactory);
+var benchIndexer = new FolderIndexer(benchStore, new LocalFileSource(), options: ScanOptions.Immediate);
+
+var cold = await benchIndexer.ScanAsync(benchDocs, ScanOptions.Immediate);
+var warm = await benchIndexer.ScanAsync(benchDocs, ScanOptions.Immediate);
+
+File.WriteAllText(Path.Combine(benchDocs, "group-000", $"{261_000_000:000000000}.pptx"), "a longer replacement body to force re-fingerprinting");
+var changed = await benchIndexer.ScanAsync(benchDocs, ScanOptions.Immediate);
+
+static string PerFile(ScanSummary summary) => summary.Discovered == 0
+    ? "n/a"
+    : (summary.Duration.TotalMilliseconds * 1000 / summary.Discovered).ToString("0.0", CultureInfo.InvariantCulture) + " us/file";
+
+static string Counters(ScanSummary s)
+    => $"added={s.Added} updated={s.Updated} renamed={s.Renamed} unchanged={s.Unchanged} "
+        + $"unavailable={s.MarkedUnavailable} unstable={s.Unstable} locked={s.Locked} temp={s.TemporarySkipped}";
+
+Console.WriteLine($"   cold scan       : {cold.Duration.TotalMilliseconds,8:0} ms  {PerFile(cold)}  indexed={cold.Discovered} {Counters(cold)}");
+Console.WriteLine($"   warm scan       : {warm.Duration.TotalMilliseconds,8:0} ms  {PerFile(warm)}  indexed={warm.Discovered} {Counters(warm)}");
+Console.WriteLine($"   after 1 change  : {changed.Duration.TotalMilliseconds,8:0} ms  indexed={changed.Discovered} {Counters(changed)}");
+Console.WriteLine($"   index database  : {new FileInfo(Path.Combine(benchRoot, "data", "bench.db")).Length / 1024} KB for {cold.Discovered} rows");
+
+SqliteConnection.ClearAllPools();
+Directory.Delete(benchRoot, recursive: true);
 
 Console.WriteLine();
 Console.WriteLine(failures == 0 ? "RESULT: all matching expectations passed" : $"RESULT: {failures} matching expectation(s) FAILED");

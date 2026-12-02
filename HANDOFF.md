@@ -8,10 +8,12 @@ _Last updated: 2026-12-02 (Phase 0 execution)._
 |---|---|
 | .NET 10 SDK 10.0.404 installed for the Linux build host | `scripts/setup-dev.sh`, `logs/setup-dev.log` |
 | Solution `QpnManager.Core.slnx` builds Release with 0 warnings / 0 errors | build output |
-| 62 xUnit tests pass | `dotnet test` output |
-| Headless smoke harness runs identifier parsing, 10 matching expectations and a real SQLite import | `src/QpnManager.Cli` output |
-| SQLite schema v1 with 21 tables + FTS5, WAL enabled, versioned migrations | `SqliteMigrations`, `SqliteRepositoryTests` |
+| 96 xUnit tests pass | `dotnet test` output |
+| Headless smoke harness runs identifier parsing, 10 matching expectations, a real SQLite import and a folder scan benchmark | `src/QpnManager.Cli` output |
+| SQLite schema v2 with 21 tables + FTS5, WAL enabled, versioned migrations | `SqliteMigrations`, `SqliteRepositoryTests` |
 | Strict suffix-aware matching (no substring matching, no suffix-less ↔ suffixed) | `ExactFilenameMatcherTests` |
+| Recursive incremental scanner + watcher feeding `file_index`, rename detection, availability tracking | `FolderIndexerTests`, `FolderWatcherTests`, 100k benchmark |
+| Matching index pass writing `qpn_file_links` / `matching_candidates` | `MatchingIndexServiceTests` |
 
 ## 2. What is written but **not verified**
 
@@ -31,11 +33,12 @@ version naming, backup retention. Defaults are implemented and configurable.
 ## 4. Next actions (ordered)
 
 1. Session 01: QPN CRUD + deadline/workflow services on top of `IQpnRepository`.
-2. Session 02: recursive scanner + `FileSystemWatcher` feeding `file_index` with `FileFingerprint`/`FileAvailability`.
-3. Session 03: Office preview worker (STA queue) + preview cache, verified on Windows.
-4. Session 04: WPF screens 1–7 replacing the shell placeholder data.
-5. Session 05: FTS5 search service + OCR + local embeddings.
-6. Session 06: packaging (Portable), backup/restore tests, release checklist.
+2. Session 03 (Windows host): Office preview worker (STA queue) + preview cache, verified on Windows.
+3. Session 04: WPF screens 1–7 replacing the shell placeholder data, wiring `IScanService` and the folder list.
+4. Session 05: FTS5 search service + OCR + local embeddings.
+5. Session 06: packaging (Portable), backup/restore tests, release checklist.
+6. Session 02 follow-ups: manual link/unlink use case (FR-606), scan-generation marker for cheaper warm passes,
+   and a matching-index benchmark on 20k QPN records + 100k files.
 
 ## 5. Rules for the next agent
 

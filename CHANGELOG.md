@@ -34,7 +34,23 @@ All notable changes. Format: Added / Changed / Fixed / Known limitations.
 ### Fixed
 - `ExcelDataReader` closed the caller's stream; now `LeaveOpen = true`.
 
+### Added (Session 02 — file engine)
+- Application scanning port/model layer: `IFileSource`, `IFileIndexStore`, `IWatchFolderStore`, `ScanOptions`,
+  `ScanSummary`, `FileIndexChange`, `PathSemantics`, `IScanService`/`ScanService`.
+- `FolderIndexer`: recursive incremental scan, size+mtime short-circuit, rename detection by content identity,
+  Office temp filtering, locked files recorded unavailable, stability policy (D-023), one transaction per pass.
+- Infrastructure: `LocalFileSource`, `SqliteFileIndexStore` (chunked availability updates), `SqliteWatchFolderStore`,
+  `FolderWatcher` (debounced, single handler, buffer-overflow rescan).
+- `MatchingIndexService` + `SqliteMatchingIndexStore`: exact links into `qpn_file_links`, near-miss rows into
+  `matching_candidates`, automatic-link reconciliation that never touches confirmed links (D-024).
+- CLI benchmark pass (`cold`/`warm`/`after one change`) for 100k synthetic files.
+- Tests: 19 scanning/matching tests (temp folders, locked files, renames, watcher, link reconciliation).
+
+### Changed
+- Warm scans batch `last_seen_at` updates instead of one statement per file.
+
 ### Known limitations
 - WPF and Office COM are not compiled or tested on the Linux host.
-- `.xls` (BIFF) import untested; performance targets unmeasured.
+- `.xls` (BIFF) import untested.
+- Performance is measured for the scanner (100k files); startup, FTS latency and memory are not measured.
 - QPN length range and suffix vocabulary are provisional (`docs/DECISIONS.md` D-004/D-005).

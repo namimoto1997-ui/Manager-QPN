@@ -88,3 +88,36 @@ MissingCountermeasure, MissingAll, with a rule function and tests; `qpn_records.
 ## D-019 Deadline stages are part of the domain
 M09 requires Received → Containment → RootCause → CorrectiveAction → Verification → Closed; state remains derived
 from the due date and stage by `DeadlineRules`. **Accepted.**
+
+## D-020 Scan is a diff applied in one transaction
+`FolderIndexer` enumerates and stats the folder first, diffs it against the `file_index` rows under the scanned
+root, then hands a change list to `IFileIndexStore.ApplyAsync`. **Accepted.** Consequences: one SQLite
+transaction per folder pass instead of one write per file; the diff is unit-testable without a database; unchanged
+rows only need a chunked `last_seen_at` update. A scan generation column would make warm passes cheaper still and
+is a recorded follow-up, not a defect.
+
+## D-021 The watcher is a trigger, never the source of truth
+`FolderWatcher` coalesces burst events behind a debounce and calls the same scanner; it does not apply individual
+events. Buffer overflow, renames and deletions ask for a full rescan. **Accepted.** Consequences: a missed event
+(watcher limits, sleep, network drive) is repaired by the next pass or by the startup scan (FR-501); watch events
+cannot corrupt the index because they never mutate it directly.
+
+## D-022 Rename detection uses content identity of rows that disappeared
+A new path is treated as a rename only when a row that was available before this pass is no longer on disk and has
+the same SHA-256 and size. A copy leaves the original present, so it is added as a new document. **Accepted.**
+Consequence: the row keeps its id, and therefore its links, versions and history, while a copy gets its own row.
+
+## D-023 A file changing during hashing is re-hashed once, then deferred
+After hashing, the scanner re-reads size/mtime. A difference triggers one immediate re-hash; a second difference
+means the file is still being written, so it is left for the next pass. **Accepted.** Consequence: the earlier
+"defer on first difference" rule was too strict on the 9p benchmark host, where the first attribute read after a
+write can be stale — that delayed ~20% of files to the next pass. No delay is inserted between attempts because a
+sleep per file would make a cold 100k pass unusable. Files newer than `ScanOptions.MinimumFileAge` (2 s by default)
+are not indexed at all, which is what protects partially copied documents.
+
+## D-024 Matching index reconciles automatic links only
+`MatchingIndexService` rebuilds `qpn_file_links` rows with `link_type = 'Qpn'` and `is_confirmed = 0` for the files
+it just evaluated, then inserts the exact matches it found. Confirmed links (D-008) and other link types are never
+touched. **Accepted.** Consequence: a rename that changes the identity (e.g. `261130004.pptx` → `261130004-VOC.pptx`)
+removes the stale automatic link instead of leaving a false exact match; a human-confirmed link survives.
+

@@ -63,13 +63,13 @@ FR-305 link to source document; FR-306 no auto-confirmation of effectiveness. Al
 
 | ID | Requirement | Status |
 |---|---|---|
-| FR-401 | Multiple source folders, recursive scan | [ ] |
-| FR-402 | Incremental scan by fingerprint | [x] (fingerprint helper) |
-| FR-403 | Office temp files excluded | [x] |
-| FR-404 | Locked/partially copied files handled as unavailable | [x] |
-| FR-405 | Rename detection | [ ] |
-| FR-501 | FileSystemWatcher with startup reconciliation | [ ] |
-| FR-502 | File availability tracking | [x] (probe) |
+| FR-401 | Multiple source folders, recursive scan | [x] (`IScanService` over `watch_folders`, 100k files benchmarked) |
+| FR-402 | Incremental scan by fingerprint | [x] (size+mtime short-circuit, no content read when unchanged) |
+| FR-403 | Office temp files excluded | [x] (before indexing, counted in the summary) |
+| FR-404 | Locked/partially copied files handled as unavailable | [x] (locked → unavailable row; unstable → deferred) |
+| FR-405 | Rename detection | [x] (content hash + size of a disappeared row) |
+| FR-501 | FileSystemWatcher with startup reconciliation | [x] (debounced watcher; every batch reconciles through the scanner) |
+| FR-502 | File availability tracking | [x] (`is_available` maintained by every pass) |
 
 ## 7. Matching (FR-6xx)
 
@@ -98,8 +98,9 @@ FR-305 link to source document; FR-306 no auto-confirmation of effectiveness. Al
 
 ## 9. Non-functional
 
-- NFR-01 20,000+ QPN records, 100,000+ indexed documents.
-- NFR-02 startup < 3 s; exact indexed search < 100 ms; FTS < 300 ms (targets, not yet measured).
+- NFR-01 20,000+ QPN records, 100,000+ indexed documents (100,000 files indexed and measured, see `PROJECT_STATUS.md`).
+- NFR-02 startup < 3 s; exact indexed search < 100 ms; FTS < 300 ms (startup/FTS not yet measured; a warm
+  100k-file reconciliation takes 4.4 s on the 2-vCPU 9p benchmark host).
 - NFR-03 idle memory < 300 MB.
 - NFR-04 zero unintended source-file modifications (verified for fingerprint/probe path).
 - NFR-05 zero false exact matches on the approved corpus (verified for the 10 scenarios).
