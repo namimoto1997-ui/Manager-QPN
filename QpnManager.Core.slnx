@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/QpnManager.Application/QpnManager.Application.csproj" />
+    <Project Path="src/QpnManager.Cli/QpnManager.Cli.csproj" />
+    <Project Path="src/QpnManager.Domain/QpnManager.Domain.csproj" />
+    <Project Path="src/QpnManager.Infrastructure/QpnManager.Infrastructure.csproj" />
+    <Project Path="src/QpnManager.Office.Abstractions/QpnManager.Office.Abstractions.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/QpnManager.Tests/QpnManager.Tests.csproj" />
+  </Folder>
+</Solution>

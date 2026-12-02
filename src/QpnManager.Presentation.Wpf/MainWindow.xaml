@@ -1,0 +1,73 @@
+<Window x:Class="QpnManager.Presentation.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="QPN Manager" Height="820" Width="1360"
+        Background="{StaticResource SurfaceBrush}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="232" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}">
+            <DockPanel Margin="12">
+                <TextBlock DockPanel.Dock="Top" Text="QPN Manager"
+                           Foreground="White" FontSize="18" FontWeight="SemiBold" Margin="4,8,4,16" />
+                <TextBlock DockPanel.Dock="Bottom" Text="{Binding VersionText}"
+                           Foreground="#9CA3AF" FontSize="11" Margin="4,8,4,4" />
+                <ListBox ItemsSource="{Binding NavigationItems}"
+                         SelectedItem="{Binding SelectedScreen}"
+                         Background="Transparent" BorderThickness="0"
+                         Foreground="#E5E7EB" />
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" Margin="20,18,20,4" />
+
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="20,0,20,12">
+                <TextBox Width="320" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="Tìm mã QPN, tên file, nội dung" />
+                <Button Content="Nhập danh sách QPN" Margin="8,0,0,0" Padding="12,4" />
+                <Button Content="Quét thư mục" Margin="8,0,0,0" Padding="12,4" />
+                <Button Content="Làm mới" Margin="8,0,0,0" Padding="12,4" Click="OnRefresh" />
+            </StackPanel>
+
+            <Grid Grid.Row="2" Margin="20,0,20,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="1*" />
+                </Grid.ColumnDefinitions>
+
+                <DataGrid Grid.Column="0" ItemsSource="{Binding Records}"
+                          AutoGenerateColumns="True" IsReadOnly="True"
+                          CanUserAddRows="False" HeadersVisibility="Column"
+                          EnableRowVirtualization="True" EnableColumnVirtualization="True"
+                          SelectionMode="Single" />
+
+                <Border Grid.Column="2" BorderBrush="#E5E7EB" BorderThickness="1" Padding="12">
+                    <StackPanel>
+                        <TextBlock Text="Chi tiết QPN" FontWeight="SemiBold" Margin="0,0,0,8" />
+                        <TextBlock Text="{Binding SelectedCode}" FontSize="16" FontWeight="SemiBold" />
+                        <TextBlock Text="Tài liệu QPN" Margin="0,12,0,4" Foreground="{StaticResource MutedTextBrush}" />
+                        <TextBlock Text="Đối sách" Margin="0,8,0,4" Foreground="{StaticResource MutedTextBrush}" />
+                        <TextBlock Text="Trạng thái xử lý và deadline được hiển thị riêng, không gộp với tình trạng đủ tài liệu."
+                                   TextWrapping="Wrap" Margin="0,12,0,0" Foreground="{StaticResource MutedTextBrush}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <StatusBar Grid.Row="3" Margin="20,8,20,0">
+                <TextBlock Text="{Binding StatusText}" />
+            </StatusBar>
+        </Grid>
+    </Grid>
+</Window>

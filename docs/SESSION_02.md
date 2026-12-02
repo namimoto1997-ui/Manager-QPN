@@ -1,8 +1,8 @@
 # SESSION 02 — File Management & Matching Index
 
 Branch: `agent/02-file-engine` (base `develop`)
-Ownership: `src/QpnDesk.Infrastructure/Files/**`, `src/QpnDesk.Infrastructure/Scanning/**`,
-`src/QpnDesk.Application/Scanning/**`, `tests/QpnDesk.Tests/Infrastructure/Scanning/**`.
+Ownership: `src/QpnManager.Infrastructure/Files/**`, `src/QpnManager.Infrastructure/Scanning/**`,
+`src/QpnManager.Application/Scanning/**`, `tests/QpnManager.Tests/Infrastructure/Scanning/**`.
 
 ## Roles
 Backend Engineer, Performance Engineer.

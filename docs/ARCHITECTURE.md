@@ -53,7 +53,8 @@ in `processing_jobs`.
 
 ## 5. Data
 
-SQLite in WAL mode with foreign keys, versioned migrations (`PRAGMA user_version` + `schema_migrations`).
+SQLite in WAL mode with foreign keys, versioned migrations v1–v2 (`PRAGMA user_version` + `schema_migrations`).
+v2 adds the Master Plan M02 record fields to `qpn_records`.
 Full schema: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md). No Office file bytes are stored; documents are referenced by path.
 
 ## 6. Matching pipeline

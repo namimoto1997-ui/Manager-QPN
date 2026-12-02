@@ -13,14 +13,14 @@ preview, deadlines, reporting and an optional local AI layer.
 
 ```
 src/
-  QpnDesk.Domain/            QPN identity, matching rules, workflow states      (net10.0)
-  QpnDesk.Application/        use cases, import pipeline, ports                 (net10.0)
-  QpnDesk.Infrastructure/     SQLite schema/repository, Excel, file safety       (net10.0)
-  QpnDesk.Office.Abstractions preview & environment ports                       (net10.0)
-  QpnDesk.Office.Interop/     Office COM implementations                        (net10.0-windows)
-  QpnDesk.Presentation.Wpf/   WPF shell (Dashboard/DataGrid/viewer skeleton)      (net10.0-windows)
-  QpnDesk.Cli/                headless verification harness                     (net10.0)
-tests/QpnDesk.Tests/          xUnit tests for domain, application, infrastructure
+  QpnManager.Domain/            QPN identity, matching rules, workflow states      (net10.0)
+  QpnManager.Application/        use cases, import pipeline, ports                 (net10.0)
+  QpnManager.Infrastructure/     SQLite schema/repository, Excel, file safety       (net10.0)
+  QpnManager.Office.Abstractions preview & environment ports                       (net10.0)
+  QpnManager.Office.Interop/     Office COM implementations                        (net10.0-windows)
+  QpnManager.Presentation.Wpf/   WPF shell (Dashboard/DataGrid/viewer skeleton)      (net10.0-windows)
+  QpnManager.Cli/                headless verification harness                     (net10.0)
+tests/QpnManager.Tests/          xUnit tests for domain, application, infrastructure
 docs/                         plan, requirements, architecture, session prompts
 .specify/                     constitution, spec, plan, tasks, research
 ```
@@ -35,10 +35,10 @@ Windows-only and cannot be compiled on the Linux verification host.
 ./scripts/setup-dev.sh
 
 # afterwards
-dotnet build QpnDesk.Core.slnx -c Release        # cross-platform projects (verified)
-dotnet test  QpnDesk.Core.slnx -c Release        # 62 tests (verified)
-dotnet run --project src/QpnDesk.Cli -c Release   # headless smoke output
-dotnet build QpnDesk.slnx -c Release             # Windows only: full app incl. WPF shell
+dotnet build QpnManager.Core.slnx -c Release        # cross-platform projects (verified)
+dotnet test  QpnManager.Core.slnx -c Release        # 62 tests (verified)
+dotnet run --project src/QpnManager.Cli -c Release   # headless smoke output
+dotnet build QpnManager.slnx -c Release             # Windows only: full app incl. WPF shell
 ```
 
 ## Data safety

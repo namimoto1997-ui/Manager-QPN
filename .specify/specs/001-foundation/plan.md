@@ -10,14 +10,14 @@ on the Windows gate.
 
 | Project | TFM | Verified on Linux |
 |---|---|---|
-| QpnDesk.Domain | net10.0 | yes |
-| QpnDesk.Application | net10.0 | yes |
-| QpnDesk.Infrastructure | net10.0 | yes |
-| QpnDesk.Office.Abstractions | net10.0 | yes (compile) |
-| QpnDesk.Cli | net10.0 | yes (run) |
-| QpnDesk.Tests | net10.0 | yes (62 tests) |
-| QpnDesk.Office.Interop | net10.0-windows | **no** |
-| QpnDesk.Presentation.Wpf | net10.0-windows | **no** |
+| QpnManager.Domain | net10.0 | yes |
+| QpnManager.Application | net10.0 | yes |
+| QpnManager.Infrastructure | net10.0 | yes |
+| QpnManager.Office.Abstractions | net10.0 | yes (compile) |
+| QpnManager.Cli | net10.0 | yes (run) |
+| QpnManager.Tests | net10.0 | yes (62 tests) |
+| QpnManager.Office.Interop | net10.0-windows | **no** |
+| QpnManager.Presentation.Wpf | net10.0-windows | **no** |
 
 ## Contracts
 
@@ -40,4 +40,4 @@ on the Windows gate.
 
 ## Verification
 
-`dotnet build/test QpnDesk.Core.slnx -c Release`; `QpnDesk.Cli` smoke; Windows gate for WPF/COM.
+`dotnet build/test QpnManager.Core.slnx -c Release`; `QpnManager.Cli` smoke; Windows gate for WPF/COM.

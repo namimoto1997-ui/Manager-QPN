@@ -5,7 +5,7 @@
 | R-01 | QPN filename conventions differ from samples (prefix, suffixes, separators) | wrong matching | high | clarify with real files (D-004/D-005); configurable conventions; near-miss candidates | open |
 | R-02 | Office COM unavailable/blocked on user machine | no preview | medium | OpenXML fallback + "open original"; Phase 0 PoC | open |
 | R-03 | Office COM accidentally closes the user's Office session | data loss | low | private instance only; close only created objects | mitigated in design, unverified |
-| R-04 | WPF cannot be verified on Linux host | unverified UI | certain | separate `QpnDesk.slnx` Windows gate; documented | accepted |
+| R-04 | WPF cannot be verified on Linux host | unverified UI | certain | separate `QpnManager.slnx` Windows gate; documented | accepted |
 | R-05 | Large folders (100k files) slow startup | poor UX | medium | incremental scan, fingerprint, index in SQLite | open |
 | R-06 | Real documents accidentally committed | confidentiality breach | medium | `.gitignore` Office files, `samples_real/` excluded | mitigated |
 | R-07 | Import overwrites existing QPN notes | data loss | low | append-only + re-check; tests | mitigated |

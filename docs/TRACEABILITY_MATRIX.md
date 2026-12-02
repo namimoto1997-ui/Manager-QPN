@@ -10,14 +10,17 @@ Legend: status as in [REQUIREMENTS.md](REQUIREMENTS.md). "Test" names the verify
 | IDN-04 | M02 | `TryParse` returns false | `Rejects_invalid_codes` | done |
 | IDN-05 | M19 | `QpnCodeConventions` | `ExactFilenameMatcherTests` | done (provisional values) |
 | FR-101 | M01 | `QpnImportService.PreviewPasteAsync` | `Paste_preview_classifies_every_row` | done |
-| FR-102 | M01 | `ExcelCodeSourceReader` | `Reads_codes_from_xlsx...` | done (.xlsx; `.xls` unverified) |
+| FR-102 | M01 | `ExcelCodeSourceReader` + `CodeSourceOptions` | `Reads_only_the_selected_sheet_and_column` | done (.xlsx; `.xls` unverified) |
 | FR-104 | M01 | append-only commit | `Commit_is_append_only_and_idempotent` | done |
 | FR-105 | M01 | batch + store duplicate detection | `Existing_codes_are_reported_and_never_overwritten` | done |
 | FR-106 | M01 | `QpnImportPreview` | preview tests | done |
 | FR-107 | M01 | `import_batches`, `import_batch_items` | `Import_service_and_repository_persist_daily_list` | done |
 | FR-110 | M01 | fresh existence check in `CommitAsync` | `Commit_rechecks_existence_to_prevent_races` | done |
-| FR-205 | M02 | `DocumentCompleteness` | domain model review | done |
-| FR-206 | M02 | `DeadlineState` | domain model review | done |
+| FR-205 | M02 | `DocumentCompleteness` + `DocumentCompletenessRules` | `Completeness_has_the_four_required_states` | done |
+| FR-209 | M02 | migration v2 + `QpnRecordDetails` | `Record_details_roundtrip_only_updates_detail_columns` | done |
+| FR-206 | M02 | `DeadlineState` + `DeadlineRules` | `Overdue_when_the_due_date_is_in_the_past` | done |
+| FR-209a | M09 | `DeadlineStage` + `DeadlineRules.Next` | `Stage_sequence_follows_the_required_order` | done |
+| §3 countermeasure example | M02/M06 | matcher + completeness | `Japanese_filename_with_countermeasure_annotation...` | done |
 | FR-402 | M04 | `FileFingerprint` | `Fingerprint_is_stable...` | done |
 | FR-403 | M04 | `OfficeTempFileFilter` | `Temporary_office_and_download_files_are_filtered` | done |
 | FR-404 | M04 | `FileAvailabilityProbe` | `Missing_file_is_reported...` | done |

@@ -1,7 +1,7 @@
 # SESSION 01 — Architecture & Application Core
 
 Branch: `agent/01-architecture` (base `develop`)
-Ownership: `src/QpnDesk.Domain/**`, `src/QpnDesk.Application/**`, `tests/QpnDesk.Tests/{Domain,Application}/**`,
+Ownership: `src/QpnManager.Domain/**`, `src/QpnManager.Application/**`, `tests/QpnManager.Tests/{Domain,Application}/**`,
 `SqliteMigrations` (schema changes via PR to Orchestrator), `docs/{ARCHITECTURE,DATABASE_SCHEMA,MATCHING_RULES}.md`.
 
 ## Roles
@@ -22,7 +22,7 @@ manual link/unlink, deadline and workflow transitions, countermeasure versions, 
 | T-106 | Completeness computation | FR-205 | T-104 | Complete/Partial/Missing never equals workflow status |
 
 ## Definition of done
-`dotnet build QpnDesk.Core.slnx -c Release` 0 errors; `dotnet test` green; each task has a requirement ID in
+`dotnet build QpnManager.Core.slnx -c Release` 0 errors; `dotnet test` green; each task has a requirement ID in
 the test name; new tables documented in `DATABASE_SCHEMA.md`.
 
 ## Handoff

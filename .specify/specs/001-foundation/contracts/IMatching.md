@@ -17,4 +17,4 @@ IReadOnlyList<FilenameMatch> ExactFilenameMatcher.MatchMany(QpnIdentifier code, 
 4. Path handling uses the leaf name only, on Windows and POSIX separators.
 5. The scanner is deterministic and returns offsets for UI traceability.
 
-Tests: `ExactFilenameMatcherTests` (10 scenarios), `QpnDesk.Cli` smoke.
+Tests: `ExactFilenameMatcherTests` (10 scenarios), `QpnManager.Cli` smoke.

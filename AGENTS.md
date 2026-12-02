@@ -24,12 +24,12 @@ Read this before changing anything. See also [HANDOFF.md](HANDOFF.md) and
 
 ```bash
 export DOTNET_ROOT="$HOME/.dotnet" PATH="$HOME/.dotnet:$PATH"
-dotnet build QpnDesk.Core.slnx -c Release
-dotnet test  QpnDesk.Core.slnx -c Release
-dotnet run --project src/QpnDesk.Cli -c Release
+dotnet build QpnManager.Core.slnx -c Release
+dotnet test  QpnManager.Core.slnx -c Release
+dotnet run --project src/QpnManager.Cli -c Release
 ```
 
-The Windows-only projects (`QpnDesk.Presentation.Wpf`, `QpnDesk.Office.Interop`) are part of `QpnDesk.slnx` and
+The Windows-only projects (`QpnManager.Presentation.Wpf`, `QpnManager.Office.Interop`) are part of `QpnManager.slnx` and
 must be built on Windows with the Windows Desktop SDK and Office installed.
 
 ## Session ownership

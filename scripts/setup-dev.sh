@@ -10,6 +10,6 @@ fi
 export DOTNET_ROOT="$DOTNET_DIR"
 export PATH="$DOTNET_DIR:$PATH"
 dotnet --version
-dotnet restore QpnDesk.Core.slnx
-dotnet build QpnDesk.Core.slnx -c Release --no-restore
-dotnet test QpnDesk.Core.slnx -c Release --no-build
+dotnet restore QpnManager.Core.slnx
+dotnet build QpnManager.Core.slnx -c Release --no-restore
+dotnet test QpnManager.Core.slnx -c Release --no-build

@@ -1,72 +1,97 @@
-# MASTER PLAN — QPN Manager (QPN-Desk)
+# QPN Manager — Master Plan 2.0
 
-Status: living document. Source of truth for scope. Order of implementation only, never scope reduction.
-Derived from the confirmed business requirements (master prompt sections 5–20).
+Ngày: 02/12/2026. Codename: QPN-Desk. Windows Desktop Portable, cá nhân, local, offline-first, modular, AI-ready. Đây là kế hoạch tổng hợp, chưa phải kết quả triển khai. Yêu cầu mới bổ sung chứ không cắt giảm phạm vi cũ.
 
-## 1. Product in one paragraph
+## 1. Mục tiêu và yêu cầu
+Danh sách QPN cập nhật hằng ngày là trung tâm quản lý hồ sơ chất lượng. QPN: PPTX, XLS, XLSX; đối sách: PPTX. Mã mẫu `261130004-VOC`, `261121001` nằm trong filename. Microsoft Office đã cài. Paste/import Excel/nhập tay theo append, chống trùng, giữ deadline, ghi chú, liên kết và lịch sử. Quét thư mục local cố định do người dùng chọn, gồm thư mục con; tự động theo dõi thay đổi. Xem tài liệu trong tool và mở file gốc bằng Office. Không thay đổi cấu trúc thư mục gốc.
 
-A Windows desktop application for a quality engineer who receives a daily list of QPN codes, keeps QPN documents
-(.pptx/.xlsx/.xls) and countermeasure documents (.pptx) in fixed folders, and needs the app to find each QPN's
-documents automatically, preview them in-app without touching the originals, track deadlines and countermeasure
-versions, search across all documents (including Vietnamese/Chinese/English/Korean/Japanese text), and optionally run
-a local AI layer to summarize QPNs and suggest countermeasures with source citations.
+## 2. Phạm vi 20 module
+| ID | Module | Nội dung nghiệm thu |
+|---|---|---|
+| M01 | Daily QPN List | Paste, import chọn sheet/cột, preview, normalize, deduplicate, append, history, safe undo, archive, pin |
+| M02 | QPN Management | Hồ sơ, model, part number, khách hàng, công đoạn, ngày, lỗi, số lượng, nguyên nhân, ghi chú |
+| M03 | Countermeasure | Đối sách tạm thời/lâu dài, nhiều tài liệu, xác nhận hiệu quả |
+| M04 | Scanner | Recursive, incremental, manual scan, metadata, fingerprint |
+| M05 | Watcher | Create/change/rename/delete, startup reconciliation, overflow recovery |
+| M06 | Smart Matching | Exact filename, metadata, content, semantic, manual link/unlink, candidates, history |
+| M07 | Viewer | Excel sheet grid, PPTX slide preview, PDF layout, zoom, thumbnails, fullscreen, open original/folder, copy path |
+| M08 | Search | Exact, filename, metadata, full-text, Unicode, snippets, slide/sheet references |
+| M09 | Deadline | Received, containment, root cause, corrective action, verification, closed; notification |
+| M10 | Dashboard | Completeness, overdue, recurrence, model/customer/process, trends, average resolution time |
+| M11 | Version | Fingerprint, label, dates, approval, optional snapshots |
+| M12 | Reporting | Daily/weekly/monthly, missing files, overdue, model, recurrence, Excel/PDF |
+| M13 | Backup | Scheduled SQLite backup, pre-migration, restore, integrity |
+| M14 | Activity | Import, links, deadlines, workflow, scan/preview errors |
+| M15 | OCR | Embedded images, local multilingual OCR, cache, source references |
+| M16 | Semantic Search | Local embeddings, vector index, hybrid retrieval |
+| M17 | AI Analysis | Summary, causes, similar issues, suggested countermeasures, reports with citations |
+| M18 | Knowledge Base | Local RAG from historical QPN and verified outcomes |
+| M19 | Settings | Folders, language, themes, deadline templates, backup, AI toggle |
+| M20 | Portable Release | Self-contained x64, upgrade preserving user data, extension packs |
 
-## 2. Non-negotiables
+## 3. Quy trình vận hành
+Paste/import danh sách → kiểm tra mã và append → scan/index → matching → cập nhật trạng thái → dashboard/deadline → preview hoặc mở Office → lưu lịch sử. Ví dụ `261130004-VOC.xlsx` và `261130004-VOC_对策书_V2.pptx` thuộc cùng mã; `261121001.pptx` thiếu đối sách nếu chưa tìm thấy file tương ứng. Khi file mới xuất hiện, tự cập nhật không cần import lại. Trạng thái tài liệu (đủ, thiếu QPN, thiếu đối sách, thiếu cả hai) độc lập workflow và approval.
 
-- Offline-first, local data, no uploading of internal documents.
-- Read-only handling of source documents (no rename/move/delete/overwrite).
-- Exact, suffix-aware matching: no substring matching, no suffix-less ↔ suffixed confusion.
-- 20 modules in scope; 10 phases are milestones.
+## 4. Kiến trúc
+Modular Monolith: WPF Presentation/MVVM → Application services → Domain → Infrastructure. Worker độc lập cho Office, OCR, AI; IPC có timeout, cancellation, resource limits, graceful shutdown và recovery. SQLite WAL/FTS5/vector index/cache/log/backup. File gốc giữ nguyên ngoài database.
 
-## 3. Module register
+Stack đề xuất: C#, .NET 10 LTS, WPF UI Fluent, CommunityToolkit.Mvvm, Microsoft.Extensions.DependencyInjection, Microsoft.Data.Sqlite, FTS5 Trigram, Open XML SDK, ExcelDataReader, ClosedXML, Office COM, WebView2, System.IO, FileSystemWatcher, Channels, SHA-256, Serilog, Tesseract, ONNX Runtime, local vector index, local LLM, xUnit, FlaUI, Git. Xác minh compatibility/license/performance Phase 0.
 
-| ID | Module | Phase | Session | Key requirements |
-|---|---|---|---|---|
-| M01 | Daily QPN List Manager | 1 | 01 | FR-101…FR-110 (paste/Excel/manual, append, dedupe, preview, history, undo, archive, pin) |
-| M02 | QPN Management | 1 | 01 | FR-201…FR-208 (CRUD, notes, workflow state, completeness, manual link) |
-| M03 | Countermeasure Management | 5 | 01 | FR-301…FR-306 (approval state, versions, multiple per QPN) |
-| M04 | File Scanner | 2 | 02 | FR-401…FR-408 (multi-root, recursive, incremental, manual rescan, rename detection) |
-| M05 | Folder Watcher | 2 | 02 | FR-501…FR-507 (FileSystemWatcher, startup reconciliation, availability, locked files) |
-| M06 | Smart Matching Engine | 3 | 02 | FR-601…FR-610 (4 match levels, strict identity, candidates, manual link/unlink, history) |
-| M07 | Office Document Viewer | 4 | 03 | FR-701…FR-712 (pptx/xlsx in-app, slides/sheets, thumbnail, zoom, fullscreen, open original) |
-| M08 | Global Full-text Search | 6 | 05 | FR-801…FR-808 (FTS5, exact code, filename, filters, snippets, multilingual) |
-| M09 | Deadline Management | 5 | 01 | FR-901…FR-906 (due dates, states, notifications, no false "completed") |
-| M10 | Dashboard & Analytics | 5 | 04 | FR-1001…FR-1008 (counts, overdue, completeness vs workflow distinction) |
-| M11 | Version Management | 5 | 01 | FR-1101…FR-1106 (document versions, countermeasure versions, history) |
-| M12 | Reporting Engine | 8 | 06 | FR-1201…FR-1206 (Excel/PDF reports, filters) |
-| M13 | Backup & Restore | 8 | 06 | FR-1301…FR-1308 (local backup, restore, integrity, history) |
-| M14 | Activity History | 5 | 01 | FR-1401…FR-1405 (activity log, audit trail) |
-| M15 | OCR Engine | 6 | 05 | FR-1501…FR-1507 (local OCR, language packs, cache, source refs) |
-| M16 | AI Semantic Search | 7 | 05 | FR-1601…FR-1608 (embeddings, vector index, hybrid retrieval) |
-| M17 | AI Quality Analysis | 7 | 05 | FR-1701…FR-1710 (summary, similar issues, cause synthesis, citations, no invented quality results) |
-| M18 | Quality Knowledge Base | 7 | 05 | FR-1801…FR-1805 (reusable knowledge, source-linked) |
-| M19 | System Settings | 9 | 04 | FR-1901…FR-1910 (folders, conventions, Office options, language, theme) |
-| M20 | Portable Release Engine | 9 | 06 | FR-2001…FR-2010 (self-contained x64, no admin rights, upgrade preserves data) |
+## 5. UI/UX
+Sidebar, search/filter, virtualized DataGrid, detail panel, integrated preview, deadline/status. Light/dark, tiếng Việt, đa ngôn ngữ, keyboard shortcuts, loading/error/empty states, progress, system tray, notifications. Màn hình: Dashboard, Daily QPN List, QPN Manager, Countermeasure, Matching, Viewer, Search, Deadline, Version, AI Assistant, Knowledge Base, Reports, Activity, Folder Monitor, Settings. Dashboard số liệu thật từ database, không dùng số mock làm kết quả.
 
-## 4. Phases and gates
+## 6. Scanner, watcher, matching
+Bỏ qua file Office `~$`, xử lý file đang copy/locked bằng stability check và retry giới hạn; Unicode paths; cancellation; không đánh dấu xóa hàng loạt khi thư mục inaccessible. Scan nhanh metadata, extraction chạy nền. Watcher debounce, reconcile định kỳ và khi khởi động/overflow. Deleted chỉ đánh dấu unavailable. Exact matching ưu tiên, case-insensitive, ranh giới mã, không ghép mã suffix với mã không suffix, không substring thiếu kiểm soát. Regex nghiên cứu: `(?<![A-Za-z0-9])\d{9}(?:-[A-Za-z][A-Za-z0-9]*)*(?![A-Za-z0-9])`. Cần xác minh suffix/version separators và nhiều mã trong filename. Metadata/content/AI chỉ đề xuất nếu chưa đủ bằng chứng; không ghi đè link xác nhận. Trọng số tham khảo: mã 50%, model/part 20%, lỗi 15%, ngày 10%, tên 5%; exact độc lập. Nhiều file/mã, nhiều mã/file. Không coi bản mới nhất là bản approved.
 
-| Phase | Scope | Gate (all required) | Status |
-|---|---|---|---|
-| 0 | Safety, constitution, spec, architecture, DB design, Office PoC, matching research, skeleton | Build + tests green; PoC documented; no data-loss risk | IN_PROGRESS (core PASS; Office PoC blocked on Windows) |
-| 1 | M01, M02 (core) | Daily list acceptance + import history | IN_PROGRESS (service PASS, UI pending) |
-| 2 | M04, M05 | Scanner/watcher integration tests | NOT_STARTED |
-| 3 | M06 | 10 approved matching scenarios, 0 false exact matches | PARTIAL (matcher PASS, indexer pending) |
-| 4 | M07 | Real Office files preview on target machine | NOT_STARTED |
-| 5 | M03, M09, M10, M11, M14 | Business workflow acceptance | NOT_STARTED |
-| 6 | M08, M15 | Search/OCR benchmark | NOT_STARTED |
-| 7 | M16, M17, M18 | Retrieval + source attribution validated | NOT_STARTED |
-| 8 | M12, M13 | Backup/restore proven | NOT_STARTED |
-| 9 | M19, M20 | Full regression, portable packaging, smoke | NOT_STARTED |
+## 7. Viewer, search, OCR, AI
+Office COM worker STA, read-only, macro disabled, external links disabled, timeout, release COM objects; không kill Office của người dùng. PPTX → PDF; Excel Quick View bằng ExcelDataReader, Original Layout qua PDF; WebView2. Cache invalidation theo file changes; fallback mở Office. Preview không hỗ trợ edit/animation/tính toán tương tác như Office thật. Test password/corrupt/locked files, Office bitness/version. Search Excel sheet/cell cached values, PPTX slide/text/table, metadata, notes, OCR; Unicode Việt/Trung/Anh/Hàn/Nhật. OCR Tesseract local, cache hình ảnh. AI local ONNX embedding, chunking, vector index, hybrid search, local LLM RAG; dẫn nguồn QPN, filename, slide/sheet, nội dung. Không bịa kết quả chất lượng hoặc tự xác nhận hiệu quả. AI/OCR extension pack tùy chọn; Core hoạt động độc lập.
 
-## 5. Milestones
+## 8. Database
+SQLite transactions, WAL, FK, unique normalized QPN code, migrations. Tables: qpn_records, qpn_metadata, file_index, qpn_file_links, document_versions, document_content, document_chunks, document_fts, document_embeddings, matching_candidates, matching_history, deadlines, workflow_history, watch_folders, import_batches, import_batch_items, preview_cache, ocr_cache, processing_jobs, activity_logs, backup_history, app_settings. QPN và file quan hệ N:N qua links; QPN 1:N deadlines; file 1:N versions/content; chunks → embeddings/FTS. SQLite Backup API phù hợp; không copy DB đang ghi tùy tiện. Không lưu toàn bộ Office binary trong DB. Version metadata không khôi phục được nội dung đã ghi đè nếu chưa bật snapshot.
 
-- **v1.0 Core Management** — M01, M02, M04, M05, M06, M07, M09, M10, M11, M08, M13.
-- **v1.1 Advanced Management** — M15, advanced reports, metadata extraction, performance.
-- **v2.0 AI Quality Intelligence** — M16, M17, M18.
+## 9. Source layout
+`src/QpnManager.{App,Domain,Application,Infrastructure,Matching,Search,Documents,Reporting,PreviewWorker,OcrWorker,AIWorker}/`; `tests/` gồm Domain, Application, Matching, Scanner, Watcher, Preview, Search, AI, Integration, UI, Fixtures; `docs/`, `scripts/`, `samples_real/`, `artifacts/`, `AGENTS.md`, `HANDOFF.md`, `README.md`, `CHANGELOG.md`, `QpnManager.sln`, `.gitignore`.
 
-Milestones do not remove modules; Core must run without OCR/AI extension packs.
+## 10. Roadmap 10 phase
+| Phase | Công việc | Gate |
+|---|---|---|
+| 0 | Research, baseline, contracts, schema, Office PoC, AI feasibility | Build skeleton và PoC Windows |
+| 1 | Daily list, import, append, archive | Persistence và acceptance |
+| 2 | Scanner, watcher, index, reconciliation | Integration tests |
+| 3 | Exact/metadata/content matching, manual links | Không false exact match trên corpus |
+| 4 | Office worker, viewer, cache | Preview file thực tế |
+| 5 | Dashboard, deadlines, workflow, version, history | Business acceptance |
+| 6 | Parser, FTS5, OCR, multilingual | Search/OCR benchmark |
+| 7 | Embedding, vector, RAG, AI assistant | Retrieval và citations |
+| 8 | Reports, backup/restore | Recovery tests |
+| 9 | Integration, regression, security, performance, release | Portable smoke test |
 
-## 6. Parallel execution
+## 11. Sáu phiên Agent
+S01 Architect: Domain, DB, contracts, import, deadline. S02 Backend: scanner, watcher, matching. S03 Document: Office, parser, preview. S04 UI/UX: WPF, dashboard, grid, viewer. S05 AI: search, OCR, embeddings, RAG. S06 QA/security/release: tests, packaging, docs. Orchestrator điều phối dependency, file ownership, review và merge. Git main/develop, agent/01-architecture đến agent/06-testing-release, release/v1.0; worktree riêng. QA từ Phase 0. Không xóa workspace.
 
-Six sessions with disjoint ownership (`docs/SESSION_0X.md`). One owner per file. Contracts first:
-`docs/DATABASE_SCHEMA.md`, `docs/MATCHING_RULES.md`, `src/QpnDesk.Application/Abstractions/IQpnRepository.cs`.
+## 12. Tiến độ tham khảo
+30 ngày làm việc với 6 phiên song song: P0 ngày 1–3; P1 4–7; P2 4–9; P3 7–12; P4 4–13; P5 10–16; P6 9–18; P7 15–25; P8 18–25; P9 24–30. Milestones ngày 3, 13, 17, 18, 25, 30. Chưa phải cam kết.
+
+## 13. Release
+v1.0 Core: list, scan, watch, match, viewer, deadline, dashboard, version, full-text, backup. v1.1 Advanced: OCR, reports, metadata, optimization. v2.0 AI: semantic, local LLM, RAG, analysis, knowledge base. Không cắt module khỏi phạm vi tổng thể.
+
+## 14. Security
+Read-only mặc định; không xóa/rename/move/overwrite file gốc; không upload, macro, external links, telemetry mật, commit dữ liệu thật, log nội dung mật, kill Office người dùng. Không cần admin thông thường. Backup trước migration, rollback upgrade, bảo vệ cache/backup, worker limits. Git ignore samples_real/, data/, cache/, logs/, backups/, artifacts/, publish/, models/, *.db, *.db-wal, *.db-shm, *.sqlite, bin/, obj/, .vs/. Giữ synthetic fixtures trong Git.
+
+## 15. QA
+Unit, integration, regression, UI, Office, watcher, matching, migration, Unicode/FTS, OCR, AI retrieval/citations, performance, security, crash recovery, backup/restore, portable smoke. Test suffix, near-match, multiple IDs, Unicode, nested folders, duplicates, versions, rename/change/delete, temp/locked/partial file, inaccessible folder. Verify source SHA-256 unchanged, no macro, no confidential commit, no Office session shutdown. Acceptance cho từng module ở mục 2; test persistence, offline, append, cache invalidation, workflow độc lập, reports, restore. Không đánh dấu pass khi chưa test.
+
+## 16. Performance targets
+20.000+ QPN, 100.000+ file; startup <3s, exact search <100ms, FTS <300ms, watcher 1–3s sau ổn định, cached preview <1s, idle Core RAM <300MB; zero false exact match trên corpus, zero unintended source modification. AI tùy hardware/model. Benchmark ghi Windows/Office, CPU/RAM/disk, dataset, cold/warm cache. Chưa benchmark.
+
+## 17. Rủi ro
+Office hang/compatibility → PoC, worker timeout/fallback; false match → boundary/corpus; mất workspace → baseline/worktree/backup; lộ dữ liệu → offline/Git ignore/cache controls; locked file → retry; watcher overflow → reconcile; DB corruption → transactions/backup; AI hallucination → RAG/citations/human review; OCR multilingual → benchmark; package size → extensions; agent conflict → ownership/contracts; scope → gates.
+
+## 18. Portable
+QpnManager.exe, PreviewWorker.exe, OcrWorker.exe, AIWorker.exe; runtime/, resources/, templates/, data/qpn.db, settings.json, backups/, cache/previews/, thumbnails/, ocr/, models/embeddings/, llm/, logs/, reports/, README.txt, CHANGELOG.txt. Self-contained Windows x64; Office desktop và WebView2 cần tương thích. Upgrade bảo toàn data/config/models/backup.
+
+## 19. Deliverables
+REQUIREMENTS, ARCHITECTURE, DATABASE_SCHEMA, MATCHING_RULES, UI_DESIGN, SECURITY, TEST_PLAN, RELEASE_PLAN, AGENTS, MASTER_PROMPT, HANDOFF, source, migrations, tests, build scripts, Core Portable, OCR/AI packs, test report, benchmark report, user manual, release notes, backup/recovery guide, traceability, risk register, status.
+
+## 20. Kết luận và giả định
+Chưa có file mẫu thực tế, chưa xác minh hậu tố, metadata, deadline, version naming, Office COM, phần cứng AI hoặc benchmark. Stack và lịch trình là đề xuất. Phase 0 xác minh trước khi khóa kiến trúc. Bắt đầu bằng bảo vệ workspace, Git baseline, Spec Kit, contracts, phân chia agent, thực thi 10 phase và nghiệm thu.

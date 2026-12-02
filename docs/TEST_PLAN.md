@@ -4,16 +4,16 @@
 
 | Category | Project | Status |
 |---|---|---|
-| Unit — domain | `QpnDesk.Tests/Domain` | 27 tests PASS |
-| Unit — application | `QpnDesk.Tests/Application` | 6 tests PASS |
-| Integration — SQLite | `QpnDesk.Tests/Infrastructure` | 9 tests PASS |
-| Integration — Excel | `QpnDesk.Tests/Infrastructure` | 2 tests PASS |
-| Smoke harness | `QpnDesk.Cli` | PASS |
+| Unit — domain | `QpnManager.Tests/Domain` | 35 tests PASS |
+| Unit — application | `QpnManager.Tests/Application` | 6 tests PASS |
+| Integration — SQLite | `QpnManager.Tests/Infrastructure` | 10 tests PASS |
+| Integration — Excel | `QpnManager.Tests/Infrastructure` | 5 tests PASS |
+| Smoke harness | `QpnManager.Cli` | PASS |
 | UI automation (FlaUI) | planned | NOT_STARTED |
 | Office compatibility | requires Windows + Office | NOT_VERIFIED |
 | Performance benchmark | planned | NOT_STARTED |
 
-Total verified: **62 tests, 0 failed**.
+Total verified: **77 tests, 0 failed** (0 warnings, 0 errors).
 
 ## 2. Mandatory matching cases
 

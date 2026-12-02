@@ -6,9 +6,9 @@
 
 # 2. Manual verification
 export DOTNET_ROOT="$HOME/.dotnet" PATH="$HOME/.dotnet:$PATH"
-dotnet build QpnDesk.Core.slnx -c Release
-dotnet test  QpnDesk.Core.slnx -c Release
-dotnet run --project src/QpnDesk.Cli -c Release
+dotnet build QpnManager.Core.slnx -c Release
+dotnet test  QpnManager.Core.slnx -c Release
+dotnet run --project src/QpnManager.Cli -c Release
 ```
 
 Expected CLI smoke output (abridged):
@@ -30,7 +30,7 @@ RESULT: all matching expectations passed
 Windows gate (requires Windows Desktop SDK; Office for preview tests):
 
 ```powershell
-dotnet build QpnDesk.slnx -c Release
+dotnet build QpnManager.slnx -c Release
 ```
 
 Try it yourself: paste 5 codes into the CLI's `paste` sample in `Program.cs` and observe the preview statuses.

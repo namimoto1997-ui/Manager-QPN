@@ -5,7 +5,7 @@ All notable changes. Format: Added / Changed / Fixed / Known limitations.
 ## [Unreleased] — Phase 0 foundation + Phase 1 import slice
 
 ### Added
-- Solution `QpnDesk.Core.slnx` (verified on Linux) and `QpnDesk.slnx` (Windows, includes WPF + Office interop).
+- Solution `QpnManager.Core.slnx` (verified on Linux) and `QpnManager.slnx` (Windows, includes WPF + Office interop).
 - Domain: `QpnIdentifier` (suffix-aware identity), `TextNormalizer` (NFC, full-width digits, dashes),
   `QpnRecord`, workflow/completeness/deadline states.
 - Domain matching: `FilenameIdentifierScanner`, `ExactFilenameMatcher`, `QpnCodeConventions`.
@@ -22,6 +22,14 @@ All notable changes. Format: Added / Changed / Fixed / Known limitations.
 - Docs: master plan, requirements, architecture, database schema, matching rules, UI design, security,
   test plan, release plan, decisions, risk register, traceability matrix, project status, Phase 0 PoC,
   six session prompts, constitution/spec/plan/tasks.
+
+### Added (Master Plan 2.0 conformance pass)
+- Solution and projects renamed to `QpnManager.*` per Master Plan section 9 (`QpnManager.Core.slnx`, `QpnManager.slnx`).
+- Official `docs/MASTER_PROMPT.md` and Master Plan 2.0 stored as the source of truth; `docs/CONFORMANCE_CHECK.md` audit.
+- Four completeness states (Complete / MissingQpnDocument / MissingCountermeasure / MissingAll) with rules.
+- M02 record fields (model, part number, customer, process, date, defect, quantity, cause) in migration v2 + repository.
+- Deadline stages and derived deadline state rules.
+- Excel import sheet **and** column selection (`CodeSourceOptions`), including column letters.
 
 ### Fixed
 - `ExcelDataReader` closed the caller's stream; now `LeaveOpen = true`.

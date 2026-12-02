@@ -12,7 +12,7 @@ C#/.NET 10 LTS, WPF, MVVM, SQLite, OpenXML, ExcelDataReader, ClosedXML, COM inte
 
 ## D-003 Verification host
 The build host is Linux; WPF cannot compile there and Office COM cannot run. **Accepted with limitation.**
-Consequence: `QpnDesk.Core.slnx` is the verified gate; `QpnDesk.slnx` is the Windows gate. Never report the
+Consequence: `QpnManager.Core.slnx` is the verified gate; `QpnManager.slnx` is the Windows gate. Never report the
 Windows-only projects as verified from Linux.
 
 ## D-004 QPN digit length
@@ -55,3 +55,36 @@ Substring containment produces only `NearMissNumber` candidates, never exact mat
 ## D-013 Excel reader must leave the stream open
 `ExcelDataReader` closes the supplied stream by default. **Accepted:** configured `LeaveOpen = true` because the
 caller owns the stream (test caught this).
+
+## D-014 Project layout: layers named QpnManager.*
+Master Plan section 9 lists `src/QpnManager.{App,Domain,Application,Infrastructure,Matching,Search,Documents,
+Reporting,PreviewWorker,OcrWorker,AIWorker}`. **Accepted with deviation:** the repository now uses
+`QpnManager.Domain/Application/Infrastructure/Office.Abstractions/Office.Interop/Presentation.Wpf/Cli` and solutions
+`QpnManager.slnx` / `QpnManager.Core.slnx`. The plan's finer projects and worker executables are the target for
+Phases 2–7; splitting earlier would create empty projects that cannot be verified. Revisit at Phase 2 (Matching/Search)
+and Phase 4 (PreviewWorker).
+
+## D-015 Matching: adopt the Master Plan regex boundaries, keep identity rules
+Master Plan section 6 research regex: `(?<![A-Za-z0-9])\d{9}(?:-[A-Za-z][A-Za-z0-9]*)*(?![A-Za-z0-9])`.
+**Accepted with deviation:** the implementation keeps its boundary semantics (no substring, no glued letters) and
+adds strict identity (numeric + configured suffix). It uses a configurable 6–14 digit range and suffix vocabulary
+rather than hard-coding 9 digits, because section 5 says filenames must be studied before fixing conventions.
+Verified with the plan's own example `261130004-VOC_对策书_V2.pptx`.
+
+## D-016 Solution format `.slnx`
+Master Plan section 9 names `QpnManager.sln`. **Accepted with deviation:** .NET 10 MSBuild uses the XML solution
+format (`QpnManager.slnx`, `QpnManager.Core.slnx`). The build gate is identical.
+
+## D-017 Worker executables later
+Master Plan section 18 lists `QpnManager.exe`, `PreviewWorker.exe`, `OcrWorker.exe`, `AIWorker.exe`.
+**Accepted with deviation:** Phase 0/1 run the work in-process behind the existing ports
+(`IDocumentPreviewProvider`, `ICodeSourceReader`, `IMatchCandidateProvider`). Separate worker executables arrive with
+the preview (Phase 4), OCR (Phase 6) and AI (Phase 7) modules; until then the portable folder ships one app.
+
+## D-018 Completeness has exactly the four Master Plan states
+Supersedes the earlier three-state draft (`Missing/Partial/Complete`). **Accepted:** Complete, MissingQpnDocument,
+MissingCountermeasure, MissingAll, with a rule function and tests; `qpn_records.completeness` stores the state name.
+
+## D-019 Deadline stages are part of the domain
+M09 requires Received → Containment → RootCause → CorrectiveAction → Verification → Closed; state remains derived
+from the due date and stage by `DeadlineRules`. **Accepted.**

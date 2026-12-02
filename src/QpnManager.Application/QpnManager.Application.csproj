@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>QpnManager.Application</RootNamespace>
+    <Description>Application layer: import pipeline, use cases and ports. Depends on Domain only.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\QpnManager.Domain\QpnManager.Domain.csproj" />
+  </ItemGroup>
+</Project>

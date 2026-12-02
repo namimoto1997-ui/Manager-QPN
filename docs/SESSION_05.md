@@ -1,8 +1,8 @@
 # SESSION 05 — Search, OCR & AI
 
 Branch: `agent/05-search-ai` (base `develop`)
-Ownership: `src/QpnDesk.Application/Search/**`, `src/QpnDesk.Infrastructure/Search/**`,
-`src/QpnDesk.Infrastructure/Ocr/**`, `src/QpnDesk.Infrastructure/Ai/**`, `tests/QpnDesk.Tests/Search/**`.
+Ownership: `src/QpnManager.Application/Search/**`, `src/QpnManager.Infrastructure/Search/**`,
+`src/QpnManager.Infrastructure/Ocr/**`, `src/QpnManager.Infrastructure/Ai/**`, `tests/QpnManager.Tests/Search/**`.
 
 ## Roles
 AI Engineer, Search Engineer.

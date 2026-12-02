@@ -1,6 +1,8 @@
 # DATABASE SCHEMA — SQLite
 
-Implemented in `src/QpnDesk.Infrastructure/Sqlite/SqliteMigrations.cs` (version 1).
+Implemented in `src/QpnManager.Infrastructure/Sqlite/SqliteMigrations.cs` (version 2).
+Master Plan section 8 lists 22 application tables; this schema has all 22 plus the `schema_migrations` audit table
+and the `document_fts` FTS5 table (counted as a table by SQLite, so 22 named tables includes FTS).
 PRAGMAs: `journal_mode=WAL`, `foreign_keys=ON`, `synchronous=NORMAL`.
 Migrations are tracked by `PRAGMA user_version` and the `schema_migrations` table; each migration is one transaction.
 
@@ -8,10 +10,10 @@ Migrations are tracked by `PRAGMA user_version` and the `schema_migrations` tabl
 
 | Table | Purpose | Notes |
 |---|---|---|
-| `qpn_records` | One row per canonical QPN code | `code` UNIQUE; `numeric_part` and `suffix` kept separately so identity is reconstructible |
+| `qpn_records` | One row per canonical QPN code | `code` UNIQUE; `numeric_part` and `suffix` kept separately so identity is reconstructible; migration v2 adds Master Plan M02 fields `model`, `part_number`, `customer`, `process`, `occurred_on`, `defect`, `quantity`, `cause` |
 | `qpn_metadata` | Key/value metadata | `UNIQUE(qpn_id, key)` |
 | `workflow_history` | State transitions | `from_status`, `to_status`, `note` |
-| `deadlines` | Due dates | `state` ∈ OnTrack/DueSoon/Overdue/Completed |
+| `deadlines` | Due dates | `state` ∈ OnTrack/DueSoon/Overdue/Completed; `kind` holds the Master Plan M09 stage: Received, Containment, RootCause, CorrectiveAction, Verification, Closed |
 | `activity_logs` | Audit trail | `kind`, `message`, `payload` |
 
 `suffix IS NULL` means a suffix-less code. Never store a merged string only.

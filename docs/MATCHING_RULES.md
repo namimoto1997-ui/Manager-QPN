@@ -12,6 +12,19 @@ confirm a link by themselves. A confirmed manual link is never overwritten.
 - Numbers are never truncated and never compared modulo length.
 - Unicode is normalized to NFC, full-width digits are mapped to ASCII, soft hyphen and control characters are removed.
 
+### 1.1 Master Plan research regex and current implementation
+
+Master Plan section 6 gives a regex to verify with real files:
+
+```
+(?<![A-Za-z0-9])\d{9}(?:-[A-Za-z][A-Za-z0-9]*)*(?![A-Za-z0-9])
+```
+
+The implementation adopts its **boundary semantics** (no substring match, no identifier glued to letters) but
+keeps a configurable 6–14 digit range and a suffix vocabulary instead of hard-coding 9 digits and arbitrary
+`-Letter…` groups. Rationale and consequences: D-015. Verified example from the Master Plan:
+`261130004-VOC_对策书_V2.pptx` → identifier `261130004-VOC` (Exact for the suffixed code, candidate for the plain code).
+
 ## 2. Extracting identifiers from a filename
 
 1. Take the leaf name (after the last `/` or `\`).
@@ -44,6 +57,8 @@ confirm a link by themselves. A confirmed manual link is never overwritten.
 | 5 | `261130004_261121001.pptx` | `261121001` | Exact (both codes scanned) |
 | 6 | `261130004-voc.pptx` | `261130004-VOC` | Exact |
 | 7 | NFD `261130004-VÓC.pptx` | `261130004-VÓC` | Exact |
+| 7b | `261130004-VOC_对策书_V2.pptx` (Master Plan example) | `261130004-VOC` | Exact |
+| 7c | `261130004-VOC_对策书_V2.pptx` | `261130004` | NearMissSuffix |
 | 8 | `261130004-Review-Final-v3.pptx` | `261130004` | Exact |
 | 9 | `261130004-VOC-v2.pptx` | `261130004-VOC` | Exact |
 | 10 | `261130004.pptx`, `261130004-VOC.pptx` | `261130004` | 1 exact + 1 candidate, many files per code allowed |

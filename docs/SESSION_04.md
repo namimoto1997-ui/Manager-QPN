@@ -1,7 +1,7 @@
 # SESSION 04 — UI/UX & Frontend
 
 Branch: `agent/04-frontend` (base `develop`)
-Ownership: `src/QpnDesk.Presentation.Wpf/**`, `docs/UI_DESIGN.md`.
+Ownership: `src/QpnManager.Presentation.Wpf/**`, `docs/UI_DESIGN.md`.
 
 ## Roles
 UI/UX Designer, Frontend Engineer. **Requires Windows (WPF).**
@@ -23,4 +23,4 @@ visually separate.
 | T-408 | Accessibility/theme pass | NFR-04 | T-401 | contrast, keyboard, dark mode |
 
 ## Handoff
-Screenshots + `dotnet build QpnDesk.slnx` output; list unmet bindings.
+Screenshots + `dotnet build QpnManager.slnx` output; list unmet bindings.

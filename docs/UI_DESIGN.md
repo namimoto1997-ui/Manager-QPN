@@ -55,5 +55,5 @@ data grid column headers exposed to screen readers.
 
 ## 6. Implementation status
 
-The WPF shell exists as a skeleton (`src/QpnDesk.Presentation.Wpf`) with sidebar, toolbar, virtualized grid and
+The WPF shell exists as a skeleton (`src/QpnManager.Presentation.Wpf`) with sidebar, toolbar, virtualized grid and
 detail panel, and is **not verified** (no Windows host).

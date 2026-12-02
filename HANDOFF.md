@@ -7,9 +7,9 @@ _Last updated: 2026-12-02 (Phase 0 execution)._
 | Area | Evidence |
 |---|---|
 | .NET 10 SDK 10.0.404 installed for the Linux build host | `scripts/setup-dev.sh`, `logs/setup-dev.log` |
-| Solution `QpnDesk.Core.slnx` builds Release with 0 warnings / 0 errors | build output |
+| Solution `QpnManager.Core.slnx` builds Release with 0 warnings / 0 errors | build output |
 | 62 xUnit tests pass | `dotnet test` output |
-| Headless smoke harness runs identifier parsing, 10 matching expectations and a real SQLite import | `src/QpnDesk.Cli` output |
+| Headless smoke harness runs identifier parsing, 10 matching expectations and a real SQLite import | `src/QpnManager.Cli` output |
 | SQLite schema v1 with 21 tables + FTS5, WAL enabled, versioned migrations | `SqliteMigrations`, `SqliteRepositoryTests` |
 | Strict suffix-aware matching (no substring matching, no suffix-less ↔ suffixed) | `ExactFilenameMatcherTests` |
 
@@ -17,8 +17,8 @@ _Last updated: 2026-12-02 (Phase 0 execution)._
 
 | Area | Why unverified | What to do on Windows |
 |---|---|---|
-| `src/QpnDesk.Presentation.Wpf` | WPF cannot compile on Linux | `dotnet build QpnDesk.slnx -c Release` |
-| `src/QpnDesk.Office.Interop` | Requires Windows + installed Office COM | run the Phase 0 PoC in `docs/PHASE0_POC.md` |
+| `src/QpnManager.Presentation.Wpf` | WPF cannot compile on Linux | `dotnet build QpnManager.slnx -c Release` |
+| `src/QpnManager.Office.Interop` | Requires Windows + installed Office COM | run the Phase 0 PoC in `docs/PHASE0_POC.md` |
 | Excel `.xls` (BIFF) reading | Code-page provider path not exercised by the xlsx test | add an `.xls` fixture test |
 | FTS5 search, thumbnails, preview cache | schema only, no service yet | Phase 4/6 tasks |
 

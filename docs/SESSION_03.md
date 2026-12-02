@@ -1,8 +1,8 @@
 # SESSION 03 — Document Engineering & Office Preview
 
 Branch: `agent/03-document-engine` (base `develop`)
-Ownership: `src/QpnDesk.Office.Abstractions/**`, `src/QpnDesk.Office.Interop/**`,
-`src/QpnDesk.Infrastructure/Preview/**`, `docs/PHASE0_POC.md` (results only).
+Ownership: `src/QpnManager.Office.Abstractions/**`, `src/QpnManager.Office.Interop/**`,
+`src/QpnManager.Infrastructure/Preview/**`, `docs/PHASE0_POC.md` (results only).
 
 ## Roles
 Senior Developer, Document Engineer. **Requires a Windows machine with Office installed.**

@@ -29,7 +29,7 @@ Every requirement has an ID used by tasks, tests and the traceability matrix.
 | ID | Requirement | Status |
 |---|---|---|
 | FR-101 | Paste multi-line list with preview | [x] |
-| FR-102 | Import Excel (.xlsx/.xls) code column | [x] |
+| FR-102 | Import Excel (.xlsx/.xls) with sheet and column selection | [x] |
 | FR-103 | Manual single-code entry | [x] |
 | FR-104 | Append-only mode; existing records never overwritten | [x] |
 | FR-105 | Duplicate detection in batch and against store | [x] |
@@ -47,8 +47,10 @@ Every requirement has an ID used by tasks, tests and the traceability matrix.
 | FR-202 | Open QPN detail with linked documents | [ ] |
 | FR-203 | Edit notes, deadlines, workflow state | [ ] |
 | FR-204 | Manual link/unlink of documents | [~] (schema + history table) |
-| FR-205 | Document completeness separate from workflow status | [x] (domain model) |
-| FR-206 | Deadlines with OnTrack/DueSoon/Overdue | [x] (domain model) |
+| FR-205 | Document completeness separate from workflow status, in the four Master Plan states (đủ / thiếu QPN / thiếu đối sách / thiếu cả hai) | [x] (domain rules + tests) |
+| FR-209 | Structured record fields: model, part number, customer, process, date, defect, quantity, cause | [x] (migration v2 + tests) |
+| FR-206 | Deadlines with OnTrack/DueSoon/Overdue | [x] (domain rules + tests) |
+| FR-209a | Deadline stages Received → Containment → RootCause → CorrectiveAction → Verification → Closed | [x] (domain rules + tests) |
 | FR-207 | Activity log entries | [~] (schema) |
 | FR-208 | Never auto-overwrite a confirmed link | [x] (policy documented, not enforced in code yet) |
 

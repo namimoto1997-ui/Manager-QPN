@@ -1,7 +1,7 @@
 # SESSION 06 — QA, Security & Release
 
 Branch: `agent/06-testing-release` (base `develop`)
-Ownership: `tests/QpnDesk.Tests/{Ui,Security,Performance,Backup}/**`, `build/**`, `docs/{TEST_PLAN,SECURITY,RELEASE_PLAN}.md`.
+Ownership: `tests/QpnManager.Tests/{Ui,Security,Performance,Backup}/**`, `build/**`, `docs/{TEST_PLAN,SECURITY,RELEASE_PLAN}.md`.
 
 ## Roles
 Test Automation Engineer, Security Engineer, DevOps Engineer, Technical Writer.

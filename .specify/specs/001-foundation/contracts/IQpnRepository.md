@@ -20,4 +20,4 @@ Task<int> CountAsync(CancellationToken ct);
 
 ## Implementation
 
-`src/QpnDesk.Infrastructure/Sqlite/SqliteQpnRepository.cs`. Tests: `SqliteRepositoryTests`.
+`src/QpnManager.Infrastructure/Sqlite/SqliteQpnRepository.cs`. Tests: `SqliteRepositoryTests`.

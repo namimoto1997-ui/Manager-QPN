@@ -43,7 +43,7 @@ Gate: dependency direction is checked in review; violations are blocking.
 2. A bug fix adds a regression test where feasible.
 3. A failing test is never deleted or weakened to make a build pass.
 
-Gate: `dotnet test QpnDesk.Core.slnx -c Release` must be green, and a repaired failure must be rerun.
+Gate: `dotnet test QpnManager.Core.slnx -c Release` must be green, and a repaired failure must be rerun.
 
 ## Principle VI — Scope Preservation
 

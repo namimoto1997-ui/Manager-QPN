@@ -16,7 +16,7 @@ Semantic search (M16), AI analysis (M17), knowledge base (M18). Optional extensi
 ## Portable packaging (M20)
 
 ```powershell
-dotnet publish src/QpnDesk.Presentation.Wpf -c Release -r win-x64 --self-contained true `
+dotnet publish src/QpnManager.Presentation.Wpf -c Release -r win-x64 --self-contained true `
   -p:PublishSingleFile=false -p:PublishReadyToRun=true -o publish/win-x64
 ```
 
@@ -28,8 +28,8 @@ Rules:
 
 ## Release checklist
 
-1. `dotnet test QpnDesk.Core.slnx -c Release` green.
-2. `dotnet build QpnDesk.slnx -c Release` green on Windows.
+1. `dotnet test QpnManager.Core.slnx -c Release` green.
+2. `dotnet build QpnManager.slnx -c Release` green on Windows.
 3. Phase 0 Office PoC results recorded in [PHASE0_POC.md](PHASE0_POC.md).
 4. Backup + restore demonstrated on a copy of the user's data folder.
 5. Smoke test on a clean Windows VM without Office installed (Core features only).
