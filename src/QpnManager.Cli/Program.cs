@@ -19,6 +19,13 @@ Console.WriteLine($"os           : {Environment.OSVersion.VersionString}");
 Console.WriteLine($"culture      : {System.Globalization.CultureInfo.CurrentCulture.Name}");
 Console.WriteLine();
 
+// `doctor`/`audit [database]` reports the health of a local QPN database without modifying it.
+if (args.Length > 0 && (string.Equals(args[0], "doctor", StringComparison.OrdinalIgnoreCase) ||
+                          string.Equals(args[0], "audit", StringComparison.OrdinalIgnoreCase)))
+{
+    return DoctorCommand.Run(args.Length > 1 ? args[1] : Path.Combine("data", "qpn.db"));
+}
+
 // `corpus [folder]` reviews real file names only; the rest of this harness is the smoke + benchmark run.
 if (args.Length > 0 && string.Equals(args[0], "corpus", StringComparison.OrdinalIgnoreCase))
 {

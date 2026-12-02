@@ -33,6 +33,31 @@ public static class SqliteMigrations
             current = Convert.ToInt32(await read.ExecuteScalarAsync(ct));
         }
 
+        // A migration is the one moment where a bug can destroy data that cannot be recreated.
+        // Take a consistent snapshot before touching the schema; never migrate an unknown database
+        // without leaving a recoverable copy behind.
+        string? backupPath = null;
+        var needsMigration = All.Any(m => m.Version > current);
+        if (needsMigration && !string.IsNullOrWhiteSpace(connection.DataSource) && File.Exists(connection.DataSource))
+        {
+            var directory = Path.GetDirectoryName(connection.DataSource);
+            if (string.IsNullOrEmpty(directory))
+            {
+                directory = Directory.GetCurrentDirectory();
+            }
+
+            var backupDirectory = Path.Combine(directory, "backups");
+            Directory.CreateDirectory(backupDirectory);
+            backupPath = Path.Combine(
+                backupDirectory,
+                $"{Path.GetFileNameWithoutExtension(connection.DataSource)}.v{current}.{DateTimeOffset.UtcNow:yyyyMMddHHmmssfff}.bak");
+
+            await using var backupConnection = new SqliteConnection($"Data Source={backupPath}");
+            await backupConnection.OpenAsync(ct);
+            connection.BackupDatabase(backupConnection);
+            await backupConnection.CloseAsync();
+        }
+
         foreach (var migration in All.OrderBy(m => m.Version))
         {
             if (migration.Version <= current)
@@ -65,7 +90,29 @@ public static class SqliteMigrations
             current = migration.Version;
         }
 
+        // The audit table only exists after the first migration, so the backup record is written
+        // after the schema work, not before it.
+        if (backupPath is not null && TableExists(connection, "backup_history"))
+        {
+            await using var history = connection.CreateCommand();
+            history.CommandText =
+                "INSERT INTO backup_history(path, size_bytes, status, created_at) VALUES ($path, $size, $status, $created);";
+            history.Parameters.AddWithValue("$path", backupPath);
+            history.Parameters.AddWithValue("$size", new FileInfo(backupPath).Length);
+            history.Parameters.AddWithValue("$status", "Created");
+            history.Parameters.AddWithValue("$created", DateTimeOffset.UtcNow.ToString("O"));
+            await history.ExecuteNonQueryAsync(ct);
+        }
+
         return current;
+    }
+
+    private static bool TableExists(SqliteConnection connection, string tableName)
+    {
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = $name;";
+        cmd.Parameters.AddWithValue("$name", tableName);
+        return Convert.ToInt32(cmd.ExecuteScalar()) == 1;
     }
 
     private const string InitialSchema = """
