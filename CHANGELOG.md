@@ -33,6 +33,9 @@ All notable changes. Format: Added / Changed / Fixed / Known limitations.
 
 ### Fixed
 - `ExcelDataReader` closed the caller's stream; now `LeaveOpen = true`.
+- `MainViewModel` no longer blocks on schema creation in its constructor (`.GetAwaiter().GetResult()` on the
+  UI thread can deadlock against the dispatcher context). `IQpnRepository.EnsureSchemaAsync` is now part of the
+  port and is awaited once in `LoadAsync`, before the first query.
 
 ### Added (Session 02 — file engine)
 - Application scanning port/model layer: `IFileSource`, `IFileIndexStore`, `IWatchFolderStore`, `ScanOptions`,

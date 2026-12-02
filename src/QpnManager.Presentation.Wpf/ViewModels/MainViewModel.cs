@@ -9,6 +9,7 @@ namespace QpnManager.Presentation.Wpf.ViewModels;
 public sealed class MainViewModel : INotifyPropertyChanged
 {
     private readonly IQpnRepository _repository;
+    private bool _schemaReady;
     private string _searchText = string.Empty;
     private string _statusText = "Sẵn sàng";
     private string? _selectedScreen = "Dashboard";
@@ -75,6 +76,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         try
         {
+            // Schema creation is I/O. Await it here instead of blocking the constructor:
+            // a .GetAwaiter().GetResult() on the UI thread can deadlock against the dispatcher context.
+            if (!_schemaReady)
+            {
+                await _repository.EnsureSchemaAsync();
+                _schemaReady = true;
+            }
+
             var page = await _repository.ListAsync(200, 0);
             Records.Clear();
             foreach (var record in page)
@@ -94,9 +103,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         var root = Path.Combine(AppContext.BaseDirectory, "data");
         var factory = new SqliteConnectionFactory(Path.Combine(root, "qpn.db"));
-        var repository = new SqliteQpnRepository(factory);
-        repository.EnsureSchemaAsync().GetAwaiter().GetResult();
-        return repository;
+        return new SqliteQpnRepository(factory);
     }
 
     private bool Set<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)

@@ -8,6 +8,12 @@ namespace QpnManager.Application.Abstractions;
 /// </summary>
 public interface IQpnRepository
 {
+    /// <summary>
+    /// Creates or upgrades the local schema and returns the resulting version. Idempotent; await it from
+    /// an async entry point (startup/load), never block on it from a UI constructor.
+    /// </summary>
+    Task<int> EnsureSchemaAsync(CancellationToken ct = default);
+
     /// <summary>Returns which of the supplied canonical codes already exist (case/suffix exact).</summary>
     Task<IReadOnlySet<string>> GetExistingCodesAsync(IReadOnlyCollection<string> codes, CancellationToken ct = default);
 

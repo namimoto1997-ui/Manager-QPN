@@ -11,6 +11,8 @@ internal sealed class FakeQpnRepository : IQpnRepository
 
     public List<(long BatchId, string SourceLabel, int Added, int Skipped, int Invalid)> Batches { get; } = [];
 
+    public Task<int> EnsureSchemaAsync(CancellationToken ct = default) => Task.FromResult(0);
+
     public Dictionary<string, string?> Notes { get; } = new(StringComparer.Ordinal);
 
     public Task<IReadOnlySet<string>> GetExistingCodesAsync(IReadOnlyCollection<string> codes, CancellationToken ct = default)
