@@ -59,21 +59,13 @@ public sealed class LocalFileSource : IFileSource
 
     public async Task<string?> TryComputeSha256Async(string path, CancellationToken ct = default)
     {
-        // Asked before reading any content: FileAvailabilityProbe is the single place that decides
-        // readable / locked / missing / no-permission, so a document open in Office is recorded as
-        // unavailable instead of disappearing from the index.
-        if (!FileAvailabilityProbe.Probe(path).IsAvailable)
-        {
-            return null;
-        }
-
         try
         {
             return await FileFingerprint.ComputeSha256Async(path, ct);
         }
         catch (IOException)
         {
-            // Locked between the probe and the read, or vanished mid-read.
+            FileAvailabilityProbe.Probe(path);
             return null;
         }
         catch (UnauthorizedAccessException)
