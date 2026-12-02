@@ -2,8 +2,8 @@ using QpnManager.Domain.Qpn;
 
 namespace QpnManager.Domain.Matching;
 
-/// <summary>One identifier found inside a file name, with its position for traceability in the UI.</summary>
-public sealed record ScannedIdentifier(QpnIdentifier Identifier, int Offset, int Length, string RawToken);
+/// <summary>One identifier found inside a file name, with its start offset for traceability in the UI.</summary>
+public sealed record ScannedIdentifier(QpnIdentifier Identifier, int Offset);
 
 /// <summary>
 /// Extracts QPN identifiers from file names without substring matching.
@@ -62,7 +62,7 @@ public sealed class FilenameIdentifierScanner
                 continue;
             }
 
-            var numeric = name.Substring(start, digitCount);
+            var numeric = name[start..index];
             var end = index;
             string? suffix = null;
             if (TryReadKnownSuffix(name, index, out var suffixText, out var suffixEnd))
@@ -71,9 +71,8 @@ public sealed class FilenameIdentifierScanner
                 end = suffixEnd;
             }
 
-            var identifier = QpnIdentifier.Create(numeric, suffix);
-            found.Add(new ScannedIdentifier(identifier, start, end - start, name.Substring(start, end - start)));
-            index = Math.Max(end, index);
+            found.Add(new ScannedIdentifier(QpnIdentifier.Create(numeric, suffix), start));
+            index = end;
         }
 
         return found;

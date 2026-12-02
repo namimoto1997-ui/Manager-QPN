@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace QpnManager.Domain.Qpn;
 
 /// <summary>
@@ -37,7 +39,7 @@ public sealed record QpnIdentifier
     public bool HasSuffix => Suffix is not null;
 
     /// <summary>Parses user input or a bare code token. Returns false instead of guessing.</summary>
-    public static bool TryParse(string? raw, out QpnIdentifier? identifier)
+    public static bool TryParse(string? raw, [NotNullWhen(true)] out QpnIdentifier? identifier)
     {
         identifier = null;
         var text = TextNormalizer.Normalize(raw);
@@ -77,14 +79,9 @@ public sealed record QpnIdentifier
 
     /// <summary>Parses and throws when the value is not a valid QPN identifier.</summary>
     public static QpnIdentifier Parse(string raw)
-    {
-        if (!TryParse(raw, out var identifier) || identifier is null)
-        {
-            throw new FormatException($"'{raw}' is not a valid QPN identifier.");
-        }
-
-        return identifier;
-    }
+        => TryParse(raw, out var identifier)
+            ? identifier
+            : throw new FormatException($"'{raw}' is not a valid QPN identifier.");
 
     /// <summary>Creates an identifier from already-separated parts (used by the filename scanner).</summary>
     public static QpnIdentifier Create(string numericPart, string? suffix)

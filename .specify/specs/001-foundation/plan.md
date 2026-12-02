@@ -23,7 +23,7 @@ on the Windows gate.
 
 - `Application/Abstractions/IQpnRepository.cs` — persistence port (see `contracts/`).
 - `Application/Import/ICodeSourceReader.cs` — Excel source port.
-- `Application/Matching/IMatchCandidateProvider.cs` — optional levels 2–4.
+- Levels 2–4 matching providers (metadata/content/AI) — deferred to Phase 7; no port ships while nothing implements it.
 - `Office.Abstractions/IDocumentPreviewProvider.cs` — preview port (read-only).
 
 ## Data model

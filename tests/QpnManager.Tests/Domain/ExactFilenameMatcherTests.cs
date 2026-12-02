@@ -116,12 +116,15 @@ public sealed class ExactFilenameMatcherTests
     }
 
     [Fact]
-    public void MatchMany_returns_one_result_per_file()
+    public void Each_file_in_a_list_is_matched_independently()
     {
-        var results = _matcher.MatchMany(QpnIdentifier.Parse("261130004"), ["261130004.pptx", "261130004-VOC.pptx", "other.pptx"]);
-        Assert.Equal(3, results.Count);
-        Assert.Equal(MatchKind.Exact, results[0].Kind);
-        Assert.Equal(MatchKind.NearMissSuffix, results[1].Kind);
-        Assert.Equal(MatchKind.None, results[2].Kind);
+        var code = QpnIdentifier.Parse("261130004");
+        string[] files = ["261130004.pptx", "261130004-VOC.pptx", "other.pptx"];
+
+        Assert.Collection(
+            files.Select(f => _matcher.Match(code, f)),
+            m => Assert.Equal(MatchKind.Exact, m.Kind),
+            m => Assert.Equal(MatchKind.NearMissSuffix, m.Kind),
+            m => Assert.Equal(MatchKind.None, m.Kind));
     }
 }

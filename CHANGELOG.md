@@ -54,6 +54,10 @@ All notable changes. Format: Added / Changed / Fixed / Known limitations.
   service-level scans over `watch_folders`).
 
 ### Changed
+- Removed the unused `IMatchCandidateProvider` port and `QpnCodeConventions.With`; level 2–4 matching stays out of
+  the codebase until a worker actually needs a port. Also dropped `ExactFilenameMatcher.MatchMany`, the unused
+  `FilenameMatch.Reason` strings (duplicated from the index service) and the unused `RawToken`/`Length` fields on
+  `ScannedIdentifier`. Match kinds, thresholds and identity rules are unchanged.
 - `QpnImportService.CommitAsync` persists the import with one batched insert (one connection, one transaction,
   chunked by `batchSize`) instead of one connection/transaction per row. Append-only behaviour, the race re-check
   and the per-record `import_batch_items` rows are unchanged.

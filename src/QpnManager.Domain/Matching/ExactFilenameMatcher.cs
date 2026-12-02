@@ -17,12 +17,8 @@ public enum MatchKind
     NearMissNumber = 3,
 }
 
-public sealed record FilenameMatch(
-    MatchKind Kind,
-    QpnIdentifier Code,
-    string FileName,
-    ScannedIdentifier? Candidate,
-    string Reason)
+/// <summary>Why a file name matched, and which scanned token it matched on. The UI words the reason from <see cref="Kind"/>.</summary>
+public sealed record FilenameMatch(MatchKind Kind, QpnIdentifier Code, string FileName, ScannedIdentifier? Candidate)
 {
     public bool IsExact => Kind == MatchKind.Exact;
 }
@@ -43,54 +39,29 @@ public sealed class ExactFilenameMatcher
     public FilenameMatch Match(QpnIdentifier code, string? pathOrFileName)
     {
         ArgumentNullException.ThrowIfNull(code);
+
         var fileName = FilenameIdentifierScanner.LeafName(pathOrFileName);
         var scanned = _scanner.Scan(fileName);
 
-        foreach (var candidate in scanned)
+        var exact = scanned.FirstOrDefault(c => string.Equals(c.Identifier.Code, code.Code, StringComparison.Ordinal));
+        if (exact is not null)
         {
-            if (string.Equals(candidate.Identifier.Code, code.Code, StringComparison.Ordinal))
-            {
-                return new FilenameMatch(
-                    MatchKind.Exact,
-                    code,
-                    fileName,
-                    candidate,
-                    "Full identifier identity match (numeric part + suffix).");
-            }
+            return new FilenameMatch(MatchKind.Exact, code, fileName, exact);
         }
 
+        // Same numeric part but a different suffix: the suffix is part of identity, so never auto-link.
         var sameNumber = scanned.FirstOrDefault(c => string.Equals(c.Identifier.NumericPart, code.NumericPart, StringComparison.Ordinal));
         if (sameNumber is not null)
         {
-            return new FilenameMatch(
-                MatchKind.NearMissSuffix,
-                code,
-                fileName,
-                sameNumber,
-                "Same numeric part but a different suffix; suffix is part of identifier identity.");
+            return new FilenameMatch(MatchKind.NearMissSuffix, code, fileName, sameNumber);
         }
 
         var similar = scanned.FirstOrDefault(c =>
             c.Identifier.NumericPart.Contains(code.NumericPart, StringComparison.Ordinal) ||
             code.NumericPart.Contains(c.Identifier.NumericPart, StringComparison.Ordinal));
 
-        if (similar is not null)
-        {
-            return new FilenameMatch(
-                MatchKind.NearMissNumber,
-                code,
-                fileName,
-                similar,
-                "Numerically similar identifier; offered as a manual candidate, never auto-linked.");
-        }
-
-        return new FilenameMatch(MatchKind.None, code, fileName, null, "No QPN identifier token in the file name.");
-    }
-
-    /// <summary>Matches many files against one code, preserving order, for the matching review screen.</summary>
-    public IReadOnlyList<FilenameMatch> MatchMany(QpnIdentifier code, IEnumerable<string> paths)
-    {
-        ArgumentNullException.ThrowIfNull(paths);
-        return paths.Select(p => Match(code, p)).ToList();
+        return similar is null
+            ? new FilenameMatch(MatchKind.None, code, fileName, null)
+            : new FilenameMatch(MatchKind.NearMissNumber, code, fileName, similar);
     }
 }

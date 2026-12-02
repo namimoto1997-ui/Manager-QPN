@@ -1,3 +1,5 @@
+using QpnManager.Domain.Matching;
+
 namespace QpnManager.Infrastructure.Files;
 
 /// <summary>
@@ -13,7 +15,7 @@ public static class OfficeTempFileFilter
 
     public static bool IsTemporary(string? pathOrFileName)
     {
-        var name = Leaf(pathOrFileName);
+        var name = FilenameIdentifierScanner.LeafName(pathOrFileName).Trim();
         if (name.Length == 0)
         {
             return true;
@@ -42,15 +44,4 @@ public static class OfficeTempFileFilter
         return false;
     }
 
-    private static string Leaf(string? pathOrFileName)
-    {
-        if (string.IsNullOrEmpty(pathOrFileName))
-        {
-            return string.Empty;
-        }
-
-        var value = pathOrFileName!;
-        var cut = value.LastIndexOfAny(['/', '\\']);
-        return (cut >= 0 ? value[(cut + 1)..] : value).Trim();
-    }
 }

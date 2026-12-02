@@ -49,7 +49,7 @@ public sealed class QpnImportService
                 continue;
             }
 
-            if (!QpnIdentifier.TryParse(text, out var identifier) || identifier is null)
+            if (!QpnIdentifier.TryParse(text, out var identifier))
             {
                 rows.Add(new QpnImportRow(lineNumber, text, null, QpnImportRowStatus.Invalid, "Not a valid QPN code"));
                 continue;

@@ -78,7 +78,7 @@ format (`QpnManager.slnx`, `QpnManager.Core.slnx`). The build gate is identical.
 ## D-017 Worker executables later
 Master Plan section 18 lists `QpnManager.exe`, `PreviewWorker.exe`, `OcrWorker.exe`, `AIWorker.exe`.
 **Accepted with deviation:** Phase 0/1 run the work in-process behind the existing ports
-(`IDocumentPreviewProvider`, `ICodeSourceReader`, `IMatchCandidateProvider`). Separate worker executables arrive with
+(`IDocumentPreviewProvider`, `ICodeSourceReader`, `IQpnRepository`). Separate worker executables arrive with
 the preview (Phase 4), OCR (Phase 6) and AI (Phase 7) modules; until then the portable folder ships one app.
 
 ## D-018 Completeness has exactly the four Master Plan states

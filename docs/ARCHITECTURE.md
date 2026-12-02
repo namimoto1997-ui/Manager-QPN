@@ -12,7 +12,7 @@ Office.Interop ──> Office.Abstractions
 ```
 
 - `Domain` — identity, matching rules, workflow/completeness/deadline states. No dependencies.
-- `Application` — use cases and ports (`IQpnRepository`, `IClock`, `ICodeSourceReader`, `IMatchCandidateProvider`).
+- `Application` — use cases and ports (`IQpnRepository`, `IClock`, `ICodeSourceReader`, `IQpnFileLinkRepository`).
 - `Infrastructure` — SQLite, Excel/OpenXML, file safety utilities.
 - `Office.Abstractions` — preview/environment ports; Core never depends on Office.
 - `Office.Interop` — late-bound Office COM (Windows only).

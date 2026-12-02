@@ -7,7 +7,7 @@ public static class QpnImportNormalization
 {
     private static readonly HashSet<string> HeaderWords = new(StringComparer.OrdinalIgnoreCase)
     {
-        "qpn", "qpn code", "qpn_code", "code", "mã", "ma", "mã qpn", "ma qpn", "mã qpn ", "stt", "no", "no.", "序号", "番号", "관리번호",
+        "qpn", "qpn code", "qpn_code", "code", "mã", "ma", "mã qpn", "ma qpn", "stt", "no", "no.", "序号", "番号", "관리번호",
     };
 
     /// <summary>
