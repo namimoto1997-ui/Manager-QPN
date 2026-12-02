@@ -108,19 +108,17 @@ public sealed class QpnImportService
             : await _repository.GetExistingCodesAsync(newRows.Select(r => r.Code!).ToList(), ct);
 
         var toInsert = newRows.Where(r => !fresh.Contains(r.Code!)).ToList();
-        var racedCount = newRows.Count - toInsert.Count;
 
         var batchId = await _repository.StartImportBatchAsync(preview.SourceLabel, now, ct);
-        var insertedCodes = new List<string>(toInsert.Count);
+        var identifiers = toInsert.Select(r => QpnIdentifier.Parse(r.Code!)).ToList();
 
-        foreach (var row in toInsert)
-        {
-            var identifier = QpnIdentifier.Parse(row.Code!);
-            await _repository.AddQpnAsync(identifier, batchId, now, ct);
-            insertedCodes.Add(identifier.Code);
-        }
+        // One batched insert instead of one connection/transaction per row. Codes that a concurrent
+        // import won the race for are skipped here too and counted below, never overwritten.
+        IReadOnlyList<string> insertedCodes = identifiers.Count == 0
+            ? []
+            : await _repository.AddQpnBatchAsync(identifiers, batchId, now, ct: ct);
 
-        var skipped = preview.DuplicateInBatchCount + preview.ExistingCount + racedCount;
+        var skipped = preview.DuplicateInBatchCount + preview.ExistingCount + (newRows.Count - insertedCodes.Count);
         await _repository.CompleteImportBatchAsync(batchId, insertedCodes.Count, skipped, preview.InvalidCount, now, ct);
 
         return new QpnImportResult(batchId, insertedCodes.Count, skipped, preview.InvalidCount, insertedCodes);

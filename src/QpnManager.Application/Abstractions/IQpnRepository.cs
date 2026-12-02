@@ -24,6 +24,19 @@ public interface IQpnRepository
     /// <summary>Inserts a new record. Existing records are never modified; returns the existing or new id.</summary>
     Task<long> AddQpnAsync(QpnIdentifier identifier, long batchId, DateTimeOffset createdAt, CancellationToken ct = default);
 
+    /// <summary>
+    /// Inserts a whole batch in one round trip (one connection, one transaction), writing one
+    /// <c>import_batch_items</c> row per record actually inserted. Codes that already exist are skipped,
+    /// never overwritten, and returned codes are exactly the rows this call added.
+    /// <paramref name="batchSize"/> is the number of rows per statement, not the number of rows inserted.
+    /// </summary>
+    Task<IReadOnlyList<string>> AddQpnBatchAsync(
+        IReadOnlyCollection<QpnIdentifier> identifiers,
+        long batchId,
+        DateTimeOffset createdAt,
+        int batchSize = 400,
+        CancellationToken ct = default);
+
     Task<QpnRecord?> FindAsync(string code, CancellationToken ct = default);
 
     Task<QpnRecordDetails?> GetDetailsAsync(string code, CancellationToken ct = default);

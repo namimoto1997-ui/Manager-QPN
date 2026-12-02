@@ -153,4 +153,70 @@ public sealed class SqliteRepositoryTests : IDisposable
         Assert.Equal(2, await _repository.CountAsync());
         Assert.NotNull(await _repository.FindAsync("261121001"));
     }
+
+    [Fact]
+    public async Task Large_import_is_persisted_by_one_batched_call()
+    {
+        var service = new QpnImportService(_repository);
+        var codes = Enumerable.Range(0, 5_000).Select(i => (261_000_000 + i).ToString()).ToList();
+
+        var preview = await service.PreviewAsync(codes, "bulk-5000");
+        var result = await service.CommitAsync(preview);
+
+        Assert.Equal(5_000, result.Inserted);
+        Assert.Equal(0, result.Skipped);
+        Assert.Equal(5_000, result.InsertedCodes.Count);
+        Assert.Equal(5_000, await _repository.CountAsync());
+        Assert.Equal(5_000, await CountBatchItemsAsync());
+        Assert.NotNull(await _repository.FindAsync("261004999"));
+    }
+
+    [Fact]
+    public async Task Batch_insert_honours_its_size_parameter_without_truncating_rows()
+    {
+        var batch = await _repository.StartImportBatchAsync("chunked", DateTimeOffset.UtcNow);
+        var identifiers = Enumerable.Range(0, 10)
+            .Select(i => QpnIdentifier.Parse((261_500_000 + i).ToString()))
+            .ToList();
+
+        var inserted = await _repository.AddQpnBatchAsync(identifiers, batch, DateTimeOffset.UtcNow, batchSize: 3);
+
+        Assert.Equal(10, inserted.Count);
+        Assert.Equal(10, await _repository.CountAsync());
+        Assert.Equal(10, await CountBatchItemsAsync());
+    }
+
+    [Fact]
+    public async Task Batch_insert_skips_existing_codes_and_reports_only_new_ones()
+    {
+        var batch = await _repository.StartImportBatchAsync("mixed", DateTimeOffset.UtcNow);
+        await _repository.AddQpnAsync(QpnIdentifier.Parse("261600001"), batch, DateTimeOffset.UtcNow);
+
+        var inserted = await _repository.AddQpnBatchAsync(
+            [QpnIdentifier.Parse("261600001"), QpnIdentifier.Parse("261600002")],
+            batch,
+            DateTimeOffset.UtcNow);
+
+        Assert.Equal(["261600002"], inserted);
+        Assert.Equal(2, await _repository.CountAsync());
+        Assert.Equal(2, await CountBatchItemsAsync());
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public async Task Batch_insert_rejects_a_non_positive_batch_size(int size)
+        => await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => _repository.AddQpnBatchAsync(
+            [QpnIdentifier.Parse("261700001")],
+            1,
+            DateTimeOffset.UtcNow,
+            size));
+
+    private async Task<int> CountBatchItemsAsync()
+    {
+        await using var connection = await _factory.OpenAsync();
+        await using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT COUNT(*) FROM import_batch_items;";
+        return Convert.ToInt32(await cmd.ExecuteScalarAsync());
+    }
 }

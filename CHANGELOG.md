@@ -50,6 +50,9 @@ All notable changes. Format: Added / Changed / Fixed / Known limitations.
 - Tests: 19 scanning/matching tests (temp folders, locked files, renames, watcher, link reconciliation).
 
 ### Changed
+- `QpnImportService.CommitAsync` persists the import with one batched insert (one connection, one transaction,
+  chunked by `batchSize`) instead of one connection/transaction per row. Append-only behaviour, the race re-check
+  and the per-record `import_batch_items` rows are unchanged.
 - Warm scans batch `last_seen_at` updates instead of one statement per file.
 - Review pass over the file engine and import readers: one digit-run scan in the corpus analyzer, three
   scanner outcomes instead of four (a vanished file is deferred like an unstable one), a single-statement

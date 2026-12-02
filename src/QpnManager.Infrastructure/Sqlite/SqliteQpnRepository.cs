@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.Data.Sqlite;
 using QpnManager.Application.Abstractions;
+using QpnManager.Application.Import;
 using QpnManager.Domain.Qpn;
 
 namespace QpnManager.Infrastructure.Sqlite;
@@ -130,6 +131,82 @@ public sealed class SqliteQpnRepository : IQpnRepository
 
         await transaction.CommitAsync(ct);
         return id;
+    }
+
+    public async Task<IReadOnlyList<string>> AddQpnBatchAsync(
+        IReadOnlyCollection<QpnIdentifier> identifiers,
+        long batchId,
+        DateTimeOffset createdAt,
+        int batchSize = 400,
+        CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(identifiers);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(batchSize);
+        if (identifiers.Count == 0)
+        {
+            return [];
+        }
+
+        var created = createdAt.ToString("O");
+        var inserted = new List<(long Id, string Code)>(identifiers.Count);
+
+        await using var connection = await _factory.OpenAsync(ct);
+        await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(ct);
+
+        foreach (var chunk in BatchChunker.Split(identifiers, batchSize))
+        {
+            await using var insert = connection.CreateCommand();
+            insert.Transaction = transaction;
+
+            var values = new List<string>(chunk.Count);
+            for (var i = 0; i < chunk.Count; i++)
+            {
+                values.Add($"($code{i}, $numeric{i}, $suffix{i}, 'New', 'Unknown', $created, $created)");
+                insert.Parameters.AddWithValue($"$code{i}", chunk[i].Code);
+                insert.Parameters.AddWithValue($"$numeric{i}", chunk[i].NumericPart);
+                insert.Parameters.AddWithValue($"$suffix{i}", (object?)chunk[i].Suffix ?? DBNull.Value);
+            }
+
+            insert.Parameters.AddWithValue("$created", created);
+            insert.CommandText = $"""
+                INSERT INTO qpn_records(code, numeric_part, suffix, status, completeness, created_at, updated_at)
+                VALUES {string.Join(", ", values)}
+                ON CONFLICT(code) DO NOTHING
+                RETURNING id, code;
+                """;
+
+            await using var reader = await insert.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                inserted.Add((reader.GetInt64(0), reader.GetString(1)));
+            }
+        }
+
+        // Append-only audit trail: exactly one item per record this call inserted.
+        foreach (var chunk in BatchChunker.Split(inserted, batchSize))
+        {
+            await using var item = connection.CreateCommand();
+            item.Transaction = transaction;
+
+            var values = new List<string>(chunk.Count);
+            for (var i = 0; i < chunk.Count; i++)
+            {
+                values.Add($"($batch, $id{i}, $code{i}, $code{i}, 'Inserted', NULL, $created)");
+                item.Parameters.AddWithValue($"$id{i}", chunk[i].Id);
+                item.Parameters.AddWithValue($"$code{i}", chunk[i].Code);
+            }
+
+            item.Parameters.AddWithValue("$batch", batchId);
+            item.Parameters.AddWithValue("$created", created);
+            item.CommandText = $"""
+                INSERT INTO import_batch_items(batch_id, qpn_id, raw_value, code, status, message, created_at)
+                VALUES {string.Join(", ", values)};
+                """;
+            await item.ExecuteNonQueryAsync(ct);
+        }
+
+        await transaction.CommitAsync(ct);
+        return inserted.Select(x => x.Code).ToList();
     }
 
     public async Task<QpnRecord?> FindAsync(string code, CancellationToken ct = default)

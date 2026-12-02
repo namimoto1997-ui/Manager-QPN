@@ -11,7 +11,7 @@ Legend: status as in [REQUIREMENTS.md](REQUIREMENTS.md). "Test" names the verify
 | IDN-05 | M19 | `QpnCodeConventions` | `ExactFilenameMatcherTests` | done (provisional values) |
 | FR-101 | M01 | `QpnImportService.PreviewPasteAsync` | `Paste_preview_classifies_every_row` | done |
 | FR-102 | M01 | `ExcelCodeSourceReader` + `CodeSourceOptions` | `Reads_only_the_selected_sheet_and_column` | done (.xlsx; `.xls` unverified) |
-| FR-104 | M01 | append-only commit | `Commit_is_append_only_and_idempotent` | done |
+| FR-104 | M01 | append-only commit, batched insert | `Commit_is_append_only_and_idempotent`, `Large_import_is_persisted_by_one_batched_call` | done |
 | FR-105 | M01 | batch + store duplicate detection | `Existing_codes_are_reported_and_never_overwritten` | done |
 | FR-106 | M01 | `QpnImportPreview` | preview tests | done |
 | FR-107 | M01 | `import_batches`, `import_batch_items` | `Import_service_and_repository_persist_daily_list` | done |

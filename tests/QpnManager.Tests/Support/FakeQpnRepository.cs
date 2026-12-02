@@ -48,6 +48,28 @@ internal sealed class FakeQpnRepository : IQpnRepository
         return Task.FromResult(id);
     }
 
+    public async Task<IReadOnlyList<string>> AddQpnBatchAsync(
+        IReadOnlyCollection<QpnIdentifier> identifiers,
+        long batchId,
+        DateTimeOffset createdAt,
+        int batchSize = 400,
+        CancellationToken ct = default)
+    {
+        var inserted = new List<string>(identifiers.Count);
+        foreach (var identifier in identifiers)
+        {
+            if (_records.ContainsKey(identifier.Code))
+            {
+                continue;
+            }
+
+            await AddQpnAsync(identifier, batchId, createdAt, ct);
+            inserted.Add(identifier.Code);
+        }
+
+        return inserted;
+    }
+
     public Task<QpnRecord?> FindAsync(string code, CancellationToken ct = default)
         => Task.FromResult(_records.GetValueOrDefault(code));
 
