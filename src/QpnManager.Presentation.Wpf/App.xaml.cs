@@ -3,7 +3,7 @@ using QpnManager.Infrastructure.Safety;
 
 namespace QpnManager.Presentation.Wpf;
 
-public partial class App : Application
+public partial class App : System.Windows.Application
 {
     private SingleInstanceLock? _instanceLock;
 

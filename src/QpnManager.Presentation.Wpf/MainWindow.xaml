@@ -35,8 +35,8 @@
             <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="20,0,20,12">
                 <TextBox Width="320" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                          ToolTip="Tìm mã QPN, tên file, nội dung" />
-                <Button Content="Nhập danh sách QPN" Margin="8,0,0,0" Padding="12,4" />
-                <Button Content="Quét thư mục" Margin="8,0,0,0" Padding="12,4" />
+                <Button Content="Nhập danh sách QPN" Margin="8,0,0,0" Padding="12,4" Click="OnImport" />
+                <Button Content="Quét thư mục" Margin="8,0,0,0" Padding="12,4" Click="OnScan" />
                 <Button Content="Làm mới" Margin="8,0,0,0" Padding="12,4" Click="OnRefresh" />
             </StackPanel>
 
@@ -47,11 +47,29 @@
                     <ColumnDefinition Width="1*" />
                 </Grid.ColumnDefinitions>
 
-                <DataGrid Grid.Column="0" ItemsSource="{Binding Records}"
-                          AutoGenerateColumns="True" IsReadOnly="True"
-                          CanUserAddRows="False" HeadersVisibility="Column"
-                          EnableRowVirtualization="True" EnableColumnVirtualization="True"
-                          SelectionMode="Single" />
+                <TabControl Grid.Column="0">
+                    <TabItem Header="QPN">
+                        <DataGrid ItemsSource="{Binding Records}"
+                                  AutoGenerateColumns="True" IsReadOnly="True"
+                                  CanUserAddRows="False" HeadersVisibility="Column"
+                                  EnableRowVirtualization="True" EnableColumnVirtualization="True"
+                                  SelectionMode="Single" />
+                    </TabItem>
+                    <TabItem Header="Tài liệu">
+                        <DataGrid ItemsSource="{Binding Documents}"
+                                  AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" HeadersVisibility="Column"
+                                  EnableRowVirtualization="True"
+                                  SelectionMode="Single">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Tên file" Binding="{Binding FileName}" Width="2*" />
+                                <DataGridTextColumn Header="Loại" Binding="{Binding Extension}" Width="70" />
+                                <DataGridTextColumn Header="Dung lượng" Binding="{Binding SizeText}" Width="100" />
+                                <DataGridTextColumn Header="Trạng thái" Binding="{Binding Availability}" Width="110" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </TabItem>
+                </TabControl>
 
                 <Border Grid.Column="2" BorderBrush="#E5E7EB" BorderThickness="1" Padding="12">
                     <StackPanel>

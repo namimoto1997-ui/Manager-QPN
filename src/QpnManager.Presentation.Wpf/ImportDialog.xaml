@@ -1,0 +1,38 @@
+<Window x:Class="QpnManager.Presentation.Wpf.ImportDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Nhập danh sách QPN" Height="560" Width="900"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource SurfaceBrush}">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+            <TextBlock Text="Sheet:" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <ComboBox x:Name="SheetCombo" Width="240" SelectionChanged="OnSheetChanged" />
+            <TextBlock Text="Cột:" VerticalAlignment="Center" Margin="18,0,6,0" />
+            <ComboBox x:Name="ColumnCombo" Width="100" />
+            <TextBlock Text="Xem trước vài dòng đầu của sheet trước khi chọn cột."
+                       VerticalAlignment="Center" Margin="18,0,0,0"
+                       Foreground="{StaticResource MutedTextBrush}" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="1" x:Name="SheetInfoText" Margin="0,0,0,8"
+                   Foreground="{StaticResource MutedTextBrush}" />
+
+        <DataGrid Grid.Row="2" x:Name="PreviewGrid"
+                  AutoGenerateColumns="True" IsReadOnly="True"
+                  CanUserAddRows="False" HeadersVisibility="Column"
+                  EnableRowVirtualization="True" />
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Hủy" IsCancel="True" Padding="18,6" Margin="0,0,8,0" />
+            <Button Content="Nhập" IsDefault="True" Padding="18,6" Click="OnImport" />
+        </StackPanel>
+    </Grid>
+</Window>
