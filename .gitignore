@@ -11,6 +11,8 @@ coverage*.xml
 
 # ---- Local runtime data (never commit) ----
 data/
+!.agents/skills/ui-ux-pro-max/data/
+!.agents/skills/ui-ux-pro-max/data/**
 cache/
 logs/
 backups/
