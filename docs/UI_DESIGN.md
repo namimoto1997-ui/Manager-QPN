@@ -55,5 +55,15 @@ data grid column headers exposed to screen readers.
 
 ## 6. Implementation status
 
-The WPF shell exists as a skeleton (`src/QpnManager.Presentation.Wpf`) with sidebar, toolbar, virtualized grid and
-detail panel, and is **not verified** (no Windows host).
+The WPF shell now has a token-driven industrial dashboard design with labelled sidebar navigation, summary cards,
+keyboard search, a virtualized QPN grid, loading/empty states and a read-only detail panel. Workflow, document
+completeness and deadline status remain visually separate. Light and dark palettes use the same semantic brush
+tokens and can be switched from the header.
+
+The paste-import flow previews every row before an append-only commit, keeps entered text after errors and refreshes
+the QPN grid after success. The folder picker runs the existing read-only incremental scanner and reports its
+result. The presentation project cross-compiles successfully on the Linux host with Windows targeting enabled;
+interactive rendering still requires verification on Windows.
+
+Excel sheet/column selection, document preview and the remaining destination screens are not yet wired to their
+application use cases.
