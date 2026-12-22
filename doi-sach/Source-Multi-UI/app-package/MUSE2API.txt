@@ -1,0 +1,18 @@
+﻿CHUẨN HÓA ĐỐI SÁCH • MUSE2API
+
+1. Chạy Muse2API trên máy này tại http://127.0.0.1:18610 và bảo đảm phiên Muse còn hiệu lực.
+2. Chạy ChuanHoaDoiSach.exe. Vào Cài đặt AI, chọn Muse2API, bật Dùng AI.
+3. Nhập API key, bấm Kiểm tra kết nối và Lưu. Kiểm tra kết nối chỉ xác nhận quyền xem danh sách model.
+4. Mở lại file PPTX để chuẩn hóa. Xem kết quả để kiểm tra các slide AI phân loại và lỗi nếu có.
+5. Khi cần xử lý nội bộ, tắt Dùng AI trước khi mở file. Có thể chuyển về Ollama trong Cài đặt AI.
+
+Muse2API có thể chuyển nội dung chữ của slide và ảnh phiếu QPN đến dịch vụ Muse bên ngoài máy. Không cần gửi nguyên file PPTX. Model dùng cho cả hai là muse-spark. Quy tắc trong data/quy-tac.json vẫn xử lý định dạng. Đặt uuTienTuKhoa thành true để hạn chế gọi AI cho các mục đã nhận diện.
+
+Khóa được bảo vệ bằng DPAPI theo tài khoản Windows trong data/muse2api.key. Để trống ô khóa khi muốn giữ khóa đã lưu. Không chia sẻ thư mục data sau khi cấu hình.
+
+Kiểm thử từ dòng lệnh Windows sau khi giải nén
+
+ChuanHoaDoiSach.exe --selftest "file-goc.pptx" "thu-muc-ket-qua"
+ChuanHoaDoiSach.exe --selftest-muse "file-goc.pptx" "thu-muc-ket-qua"
+
+Lệnh đầu chỉ dùng quy tắc. Lệnh thứ hai dùng dịch vụ Muse2API đã bật và lưu khóa trong Cài đặt AI. Dùng thư mục đầu ra mới mỗi lần để tránh ghi đè kết quả cũ. Xem selftest.txt hoặc muse-test.txt để kiểm tra số slide do AI phân loại, nguồn QPN và trạng thái xuất PNG. Mã thoát 1 báo lỗi chạy, 2 báo kết quả có lỗi AI, 0 báo đã chuẩn hóa mà không ghi nhận lỗi AI. Kiểm tra trạng thái render riêng trong nhật ký.

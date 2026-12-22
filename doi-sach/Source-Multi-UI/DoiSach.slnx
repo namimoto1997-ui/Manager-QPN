@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="DoiSach.Engine/DoiSach.Engine.csproj" />
+  <Project Path="DoiSach.AddIn/DoiSach.AddIn.csproj" />
+  <Project Path="DoiSach.Tests/DoiSach.Tests.csproj" />
+  <Project Path="DoiSach.Cli/DoiSach.Cli.csproj" />
+  <Project Path="DoiSach.Mcp/DoiSach.Mcp.csproj" />
+  <Project Path="DoiSach.App/DoiSach.App.csproj" />
+</Solution>

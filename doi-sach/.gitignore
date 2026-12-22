@@ -1,0 +1,13 @@
+*.snk
+*.pfx
+*.key
+*.pem
+*.dll
+*.exe
+*.zip
+*.png
+settings.json
+mqis.json
+!Source-Multi-UI/app-package/data/
+Source-Multi-UI/app-package/data/*
+!Source-Multi-UI/app-package/data/quy-tac.json

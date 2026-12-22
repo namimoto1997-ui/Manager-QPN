@@ -1,5 +1,30 @@
 # QPN Manager (QPN-Desk)
 
+## Unified Windows source
+
+This repository is the source of truth for both desktop tools. Workspace lives in
+`src/` and embeds the PowerPoint editor in `editor/`. The standalone Đối sách
+projects are in [doi-sach/Source-Multi-UI](doi-sach/Source-Multi-UI) (imported
+from revision `d407930`). No second Git checkout is required.
+
+After the editor setup below, run `.\scripts\build-all.ps1` in PowerShell 7
+from the repository root. The default outputs are
+`artifacts/Combined/Workspace/QpnManager.exe` and
+`artifacts/Combined/DoiSach/ChuanHoaDoiSach.exe`. Keep the accompanying files.
+The optional Office add-in requires a local signing key for signed builds.
+For unsigned development builds of the entire Đối sách solution use
+`dotnet build doi-sach/Source-Multi-UI/DoiSach.slnx -p:SignAssembly=false`.
+
+Generate the synthetic decks before running Đối sách tests:
+
+```powershell
+.\editor\backend\.venv\Scripts\python.exe scripts/create-doisach-fixtures.py
+dotnet build doi-sach/Source-Multi-UI/DoiSach.Tests/DoiSach.Tests.csproj
+```
+
+The generator skips existing files. Tests using PowerPoint require Office on
+Windows. Private legacy decks for the A185 and Q8 suites are not distributed.
+
 ## QPN Workspace (Windows dashboard)
 
 **QPN Workspace** opens with the overview, Manager and report editor in one Windows window. Use **Chuẩn hóa & ghép** for a standalone file or **Quản lý QPN → Sửa PPTX → Lưu về hồ sơ** for a new version attached to the selected record. The original remains intact. The embedded editor uses WebView2 and starts a temporary local service on loopback.

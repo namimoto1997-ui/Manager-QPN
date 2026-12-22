@@ -1,0 +1,201 @@
+{
+  "_huong_dan": {
+    "cach_dung": "Sửa file này rồi MỞ LẠI app là áp dụng, không cần build lại. Xóa file → app tạo lại mặc định. Sai cú pháp JSON → app dùng mặc định và báo ở Xem kết quả.",
+    "muc": "7 mục: tab = tên tab trong app, tieuDe = tiêu đề slide, nhanOval = chữ trong nhãn oval. Không đổi số muc.",
+    "tuKhoa": "Cụm từ trong tiêu đề hoặc nhãn, có dấu, không phân biệt hoa thường. [] tắt nhóm từ khóa. Ưu tiên mục 7 (hiệu quả), cặp 2+3, rồi 4, 2, 3, 6, 5 và tuKhoaPhu của 7.",
+    "coChuTieuDe": "0 dùng coChu.tieuDeSlide chung, 1 đến 400 pt áp dụng riêng cho mục này.",
+    "coChuThanBai": "0 dùng coChu.thanBai chung, 1 đến 400 pt cho khung nội dung chính. Có thể thu nhỏ theo thuNhoKhiBiDe.",
+    "chuanHoaBia": "Mục 1. false giữ nguyên bìa, vẫn đọc dữ liệu bìa để gợi ý tên file.",
+    "tachHienTrangNguyenNhan": "Mục 2. Tách slide gộp khi nhận ra hai phần và đủ dữ liệu bố cục. Không tách slide đã chọn mục bằng tay.",
+    "chiGiuKiemSoatCuoi": "Mục 6. true chuyển các slide kiểm soát trước slide kiểm soát cuối sang mục 5, trừ slide chọn tay.",
+    "taoSlideCho": "true tạo slide nếu thiếu mục. Với mục 5, bổ sung đủ theo số lỗi.",
+    "uuTienTuKhoa": "true ưu tiên mục nhận diện được trước AI. Chọn tay luôn ưu tiên cao nhất.",
+    "coChu": "Cỡ chữ tính bằng pt. dam = in đậm (true/false).",
+    "mau": "Màu hex 6 ký tự RRGGBB. muiTenPhongTo = mũi tên giữa ảnh Trước/Sau phóng gấp mấy lần; muiTenRongToiDaCm = bề rộng tối đa.",
+    "tenFile": "Mẫu tên file xuất. {mqis} = mã anh ghi ở ô Mã MQIS (trống thì lấy maMqisMacDinh), {model} {loi} {date} lấy từ phiếu QPN.",
+    "fileDuLieu": "Tên 2 file trong data\\: bảng Model–Item và từ điển chính tả.",
+    "dauMucNguyenNhan": "Đầu mục chứa từ khóa phía sản xuất → dauMucSanXuat; chứa từ khóa phía kiểm tra → dauMucLotLoi.",
+    "lamSachTenLoi": "boChuLoiLap = không ra LỖI LỖI; boDauHaiCham = bỏ dấu : trong tên lỗi; boNhomLoi = bỏ nhóm lỗi (vd Lỗi ngoại quan:) chỉ lấy list tên lỗi; nhomLoi = các nhóm lỗi đã biết.",
+    "boTienToSM": "true = bỏ tiền tố SM- ở mã Model trước khi tra bảng (SM-A185F → A185).",
+    "thuNhoKhiBiDe": "Chữ bị ảnh đè thì thu nhỏ cả ảnh lẫn chữ. mucKiemDeAnh = mục kiểm cả đè ảnh; mucChiTranDay = mục chỉ thu khi chữ tràn đáy slide; tiLeToiThieu = không thu nhỏ hơn tỉ lệ này.",
+    "kyTuKyHieu": "Ký tự font ký hiệu (Wingdings) đổi sang ký tự thường, tránh ô vuông. Khóa dạng U+F0E0.",
+    "promptQpn": "Câu lệnh cho AI đọc ảnh phiếu QPN."
+  },
+  "phienBan": "1.1.1",
+  "uuTienTuKhoa": false,
+  "muc": [
+    {
+      "muc": 1,
+      "tab": "Bìa",
+      "tieuDe": "",
+      "nhanOval": "",
+      "chuanHoaBia": true
+    },
+    {
+      "muc": 2,
+      "tab": "1. Hiện trạng",
+      "tieuDe": "1. HIỆN TRẠNG",
+      "nhanOval": "Hiện trạng",
+      "tuKhoa": [
+        "HIỆN TRẠNG"
+      ],
+      "coChuTieuDe": 0,
+      "coChuThanBai": 0,
+      "taoSlideCho": true,
+      "tachHienTrangNguyenNhan": true
+    },
+    {
+      "muc": 3,
+      "tab": "2. Nguyên nhân",
+      "tieuDe": "2. NGUYÊN NHÂN",
+      "nhanOval": "Nguyên nhân",
+      "tuKhoa": [
+        "NGUYÊN NHÂN"
+      ],
+      "coChuTieuDe": 0,
+      "coChuThanBai": 0,
+      "taoSlideCho": true
+    },
+    {
+      "muc": 4,
+      "tab": "3. Xử lí tạm thời",
+      "tieuDe": "3. XỬ LÍ TẠM THỜI",
+      "nhanOval": "Xử lí tạm thời",
+      "tuKhoa": [
+        "TẠM THỜI"
+      ],
+      "coChuTieuDe": 0,
+      "coChuThanBai": 0,
+      "taoSlideCho": true
+    },
+    {
+      "muc": 5,
+      "tab": "4. Đối sách cải tiến",
+      "tieuDe": "4. ĐỐI SÁCH CẢI TIẾN",
+      "nhanOval": "Đối sách cải tiến",
+      "tuKhoa": [
+        "CẢI TIẾN",
+        "SẢN XUẤT"
+      ],
+      "coChuTieuDe": 0,
+      "coChuThanBai": 0,
+      "taoSlideCho": true
+    },
+    {
+      "muc": 6,
+      "tab": "5. Đối sách kiểm soát",
+      "tieuDe": "5. ĐỐI SÁCH KIỂM SOÁT",
+      "nhanOval": "Đối sách kiểm soát",
+      "tuKhoa": [
+        "KIỂM SOÁT",
+        "KIỂM TRA"
+      ],
+      "coChuTieuDe": 0,
+      "coChuThanBai": 0,
+      "taoSlideCho": true,
+      "chiGiuKiemSoatCuoi": true
+    },
+    {
+      "muc": 7,
+      "tab": "6. Hiệu quả cải tiến",
+      "tieuDe": "6. HIỆU QUẢ CẢI TIẾN",
+      "nhanOval": "Hiệu quả cải tiến",
+      "tuKhoa": [
+        "HIỆU QUẢ"
+      ],
+      "coChuTieuDe": 0,
+      "coChuThanBai": 0,
+      "taoSlideCho": true,
+      "tuKhoaPhu": [
+        "QUẢN LÍ",
+        "QUẢN LÝ",
+        "LÂU DÀI"
+      ]
+    }
+  ],
+  "font": "Times New Roman",
+  "coChu": {
+    "bia": 24,
+    "biaDam": true,
+    "tieuDeSlide": 16,
+    "tieuDeSlideDam": true,
+    "thanBai": 12,
+    "nhanOval": 12,
+    "nhanOvalDam": true,
+    "chuThichAnh": 8,
+    "nhanTruocSau": 8
+  },
+  "gianDong": 1.5,
+  "mau": {
+    "truoc": "FF0000",
+    "sau": "0000FF",
+    "muiTen": "0000FF",
+    "muiTenPhongTo": 3,
+    "muiTenRongToiDaCm": 2.6,
+    "muiTenCaoToiDaCm": 3.4
+  },
+  "tenFile": "(CTMS)_{mqis}_ĐỐI SÁCH CẢI TIẾN MODEL {model} LỖI {loi} {date}.pptx",
+  "maMqisMacDinh": "mqis",
+  "biaDong1": "ĐỐI SÁCH CẢI TIẾN MODEL {model}",
+  "biaDong2": "LỖI {loi}",
+  "dongCaiTien": "Lỗi {loi} (Áp dụng cải tiến {ngay} - Công đoạn {congDoan})",
+  "fileDuLieu": {
+    "bangModelItem": "Bang-Model-Item.csv",
+    "chinhTa": "chinh-ta.txt"
+  },
+  "dauMucNguyenNhan": {
+    "dauMucSanXuat": "Nguyên nhân:",
+    "dauMucLotLoi": "Nguyên nhân lọt lỗi:",
+    "tuKhoaSanXuat": [
+      "sản xuất",
+      "nguyên nhân",
+      "vấn đề"
+    ],
+    "tuKhoaLotLoi": [
+      "kiểm tra",
+      "lọt",
+      "xuất hàng",
+      "phát hiện",
+      "chảy",
+      "outflow"
+    ]
+  },
+  "lamSachTenLoi": {
+    "boChuLoiLap": true,
+    "boDauHaiCham": true,
+    "boNhomLoi": true,
+    "nhomLoi": [
+      "ngoại quan",
+      "lỗi ngoại quan"
+    ]
+  },
+  "boTienToSM": true,
+  "thuNhoKhiBiDe": {
+    "bat": true,
+    "tiLeToiThieu": 0.6,
+    "mucKiemDeAnh": [
+      3,
+      4,
+      6
+    ],
+    "mucChiTranDay": [
+      5,
+      7
+    ]
+  },
+  "kyTuKyHieu": {
+    "U+F0E0": "→",
+    "U+F0E1": "↑",
+    "U+F0E2": "←",
+    "U+F0E3": "↓",
+    "U+F0E8": "→",
+    "U+F0D8": "➢",
+    "U+F0A7": "•",
+    "U+F0B7": "•"
+  },
+  "promptQpn": {
+    "heThong": "Bạn đọc chữ trong ảnh phiếu lỗi QC (Quality Problem Notice) tiếng Việt. Chỉ chép nguyên văn, không giải thích, không thêm chữ.",
+    "doc4O": "Ảnh là phiếu lỗi Quality Problem Notice. Chép nguyên văn đúng 5 mục sau, không giải thích:\nModel: <mã ở ô Model, vd A185F>\nPart name: <chữ ở ô Part name>\nOccur Date: <ngày ở ô Occur Date - Ngày phát sinh>\nSymptomText: <chép nguyên văn TOÀN BỘ khối chữ dưới [Symptom - Hiện tượng lỗi], gồm cả dòng nhóm lỗi và mọi dòng tên lỗi kèm số lượng, mỗi dòng trên ảnh là 1 dòng chữ>\nSymptom: <chỉ các TÊN lỗi trong khối trên, bỏ nhóm lỗi, bỏ số lượng/đơn vị, cách nhau bằng dấu phẩy>\nMục nào không đọc được thì ghi KHÔNG CÓ.",
+    "docSymptom": "Trong ô [Symptom - Hiện tượng lỗi], chép nguyên văn TOÀN BỘ khối chữ nằm ngay bên dưới (trước [Cause - Nguyên nhân]), gồm cả dòng nhóm lỗi (vd \"Lỗi ngoại quan :\") và mọi dòng tên lỗi kèm số lượng (vd \"* Mẻ Rear: 9ea\"), mỗi dòng trên ảnh là 1 dòng chữ. Chỉ trả về các dòng đó, không giải thích. Nếu ảnh không phải phiếu QPN hoặc không đọc được thì trả: KHÔNG CÓ"
+  }
+}

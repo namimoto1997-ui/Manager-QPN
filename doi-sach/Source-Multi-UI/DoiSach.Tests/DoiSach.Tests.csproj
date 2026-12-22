@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="3.2.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../DoiSach.AddIn/SplitLayout.cs" Link="AddIn/SplitLayout.cs" />
+    <Compile Include="../DoiSach.App/CachingAi.cs" Link="App/CachingAi.cs" />
+    <Compile Include="../DoiSach.App/Renderer.cs" Link="App/Renderer.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../DoiSach.Engine/DoiSach.Engine.csproj" />
+    <ProjectReference Include="../DoiSach.Mcp/DoiSach.Mcp.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="mapping.pptx" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/cover-one-line.pptx" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/cover-no-model.pptx" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/cover-without-model-label.pptx" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/cover-ambiguous-model.pptx" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/cover-model-in-defect.pptx" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

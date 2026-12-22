@@ -142,3 +142,7 @@ FR-305 link to source document; FR-306 no auto-confirmation of effectiveness. Al
 - T037 Tạo slide trống công đoạn hoặc kiểm soát, chọn nội dung vào từng cột, xem trước và xuất cả khi trống.
 - T038 Kiểm tra bằng PPTX giả, build Workspace riêng.
 Mẫu mới theo ảnh INTOPS dùng tiêu đề 4. ĐỐI SÁCH CẢI TIẾN và 5. ĐỐI SÁCH KIỂM SOÁT, hai đường ngang, oval xám, vạch vàng và logo. Khi chưa chèn nội dung, vùng bên phải để trắng cả trong preview và PPTX.
+
+## Unified source tree
+- Build Workspace with the embedded editor and the standalone Đối sách app from this checkout.
+- Keep signing keys, private reports, generated decks and build outputs outside Git.

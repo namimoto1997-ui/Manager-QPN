@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFrameworks>net10.0;net472</TargetFrameworks><Nullable>disable</Nullable><LangVersion>latest</LangVersion></PropertyGroup>
+  <ItemGroup Condition="'$(TargetFramework)'=='net472'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net472" Version="1.0.3" PrivateAssets="all" /><Reference Include="System.Net.Http" />
+  </ItemGroup>
+  <ItemGroup><ProjectReference Include="../DoiSach.Engine/DoiSach.Engine.csproj" /></ItemGroup>
+</Project>

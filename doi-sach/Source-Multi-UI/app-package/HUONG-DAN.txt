@@ -1,0 +1,20 @@
+﻿CHUẨN HÓA ĐỐI SÁCH • NHIỀU FILE
+
+Giải nén rồi chạy ChuanHoaDoiSach.exe trên Windows có .NET Framework 4.8.
+
+1. Bấm Nhiều file hoặc chọn nhiều PPTX bằng Ctrl/Shift trong Thêm file PPTX. Có thể kéo thả nhiều file vào cửa sổ chính hoặc thả lên biểu tượng exe.
+2. Kiểm tra danh sách, thêm file khác, bỏ dòng không cần và nhập mã MQIS riêng nếu có.
+3. Chọn thư mục xuất. Mặc định là Da-chuan-hoa cạnh file đầu tiên.
+4. Bấm Chuẩn hóa tất cả. App lưu từng file mới, thêm số nếu trùng tên và tiếp tục khi gặp lỗi. Nút Dừng sau file này giữ lại các kết quả đã xuất. Bấm Chạy file chưa lưu để tiếp tục trong cùng cửa sổ.
+5. Chọn dòng để xem chi tiết cảnh báo và đường dẫn. Khi cần chỉnh từng slide, mở riêng file ở màn hình chính. Batch xử lý từ file gốc trên đĩa, không dùng các chỉnh sửa chưa lưu của màn hình chính.
+
+CÀI ĐẶT AI
+
+Gói mới mặc định tắt AI. Bật AI có thể gửi chữ và ảnh QPN của mỗi báo cáo đến nhà cung cấp. Chọn dịch vụ trong Cài đặt AI trước khi mở cửa sổ nhiều file.
+
+• Xingchi có sẵn https://api.xingchiapi.com/v1 và model gpt-6.1-sol theo cấu hình của dự án. Nhập API key và bấm Lưu. Nếu tài khoản không hỗ trợ model mặc định, bấm Kiểm tra kết nối và chọn model có quyền truy cập.
+• Codex Fosta có sẵn https://codex.fosta.app/v1 và gpt-6.2-sol. Chọn dịch vụ, dán API key Fosta rồi bấm Lưu. Có thể đổi model theo tài khoản. Nếu từng dùng địa chỉ khác ở mục Codex Posta cũ, khóa cũ không được chuyển sang Fosta.
+• 100milionseek đã cài sẵn https://100milionseek.top/v1 và deepseek-v4.1-flash-free. Dán khóa riêng của 100milionseek rồi bấm Lưu. App dùng Chat Completions để phân loại chữ, không gửi ảnh QPN. Khi phiếu là ảnh, kiểm tra lại Model, tên lỗi và ngày phát sinh. Xem https://100milionseek.top/docs
+• Muse2API dùng dịch vụ cục bộ ở cổng 18610. Ollama dùng địa chỉ và hai model bạn chọn.
+• Kiểm tra kết nối chỉ đọc danh sách model. Khi nhà cung cấp gặp lỗi, xem cảnh báo của từng file. Các quy tắc vẫn có thể xuất file nhưng dữ liệu QPN có thể thiếu.
+• Khóa được mã hóa theo tài khoản Windows. Không chia sẻ thư mục data sau khi nhập khóa.
