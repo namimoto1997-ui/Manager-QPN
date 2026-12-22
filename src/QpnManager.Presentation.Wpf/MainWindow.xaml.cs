@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Input;
 using Microsoft.Win32;
 using QpnManager.Presentation.Wpf.ViewModels;
 
@@ -10,71 +9,163 @@ public partial class MainWindow : Window
     private readonly MainViewModel _viewModel = new();
     private bool _isDarkMode;
 
+    private PresentationEditor? _editor;
+
+    private ScreenKey _returnScreen = ScreenKey.Overview;
+
+    private async void OnScreenChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(MainViewModel.SelectedScreen) || _viewModel.SelectedScreen is not { } screen) return;
+        if (screen.Key == ScreenKey.Standardize)
+        {
+            if (_editor != null) return;
+            if (_viewModel.CanStartOperation) await EditAsync(null);
+            else _ = Dispatcher.InvokeAsync(() => _viewModel.NavigateTo(_returnScreen));
+        }
+        else if (_editor != null)
+        {
+            _editor.Back();
+            if (!_editor.Completion.IsCompleted)
+                _ = Dispatcher.InvokeAsync(() => _viewModel.NavigateTo(ScreenKey.Standardize));
+        }
+        else _returnScreen = screen.Key;
+    }
+
+    internal async Task<string?> EditAsync(QpnManager.Application.Workspace.LinkedDocumentItem? source)
+    {
+        if (_editor != null) return null;
+        using var editor = new PresentationEditor(_viewModel, source);
+        _editor = editor;
+        _viewModel.NavigateTo(ScreenKey.Standardize);
+        ManagerPanel.Visibility = Visibility.Collapsed;
+        EditPanel.Content = editor;
+        EditPanel.Visibility = Visibility.Visible;
+        var saved = await editor.Completion;
+        EditPanel.Content = null;
+        EditPanel.Visibility = Visibility.Collapsed;
+        ManagerPanel.Visibility = Visibility.Visible;
+        _editor = null;
+        if (_viewModel.SelectedScreen?.Key == ScreenKey.Standardize) _viewModel.NavigateTo(_returnScreen);
+        else if (_viewModel.SelectedScreen is { } screen) _returnScreen = screen.Key;
+        return saved;
+    }
+
+    private void OnQuickSearch(object sender, RoutedEventArgs e)
+    {
+        _viewModel.SearchText = QuickSearch.Text.Trim();
+        _viewModel.NavigateTo(ScreenKey.QpnManager);
+    }
+
+    private void OnSearchKey(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Enter) OnQuickSearch(sender, e);
+    }
+
     public MainWindow()
     {
         InitializeComponent();
         DataContext = _viewModel;
-        Loaded += async (_, _) => await _viewModel.LoadAsync();
-        PreviewKeyDown += OnPreviewKeyDown;
-    }
-
-    private async void OnRefresh(object sender, RoutedEventArgs e) => await _viewModel.LoadAsync();
-
-    private async void OnImportQpn(object sender, RoutedEventArgs e)
-    {
-        var importViewModel = _viewModel.CreateImportViewModel();
-        var dialog = new ImportQpnDialog(importViewModel) { Owner = this };
-
-        if (dialog.ShowDialog() != true || importViewModel.Result is null)
+        _viewModel.PropertyChanged += OnScreenChanged;
+        PreviewKeyDown += (_, e) =>
         {
-            return;
-        }
-
-        await _viewModel.LoadAsync();
-        _viewModel.StatusText =
-            $"Đã nhập {importViewModel.Result.Inserted:N0} QPN · "
-            + $"bỏ qua {importViewModel.Result.Skipped:N0} · "
-            + $"{importViewModel.Result.Invalid:N0} không hợp lệ";
-    }
-
-    private async void OnImportFromFile(object sender, RoutedEventArgs e)
-    {
-        var fileDialog = new OpenFileDialog
-        {
-            Title = "Chọn file danh sách QPN",
-            Filter = "Excel (*.xlsx;*.xls)|*.xlsx;*.xls|Tất cả file (*.*)|*.*",
-            CheckFileExists = true,
+            if (_editor == null && e.Key == System.Windows.Input.Key.K &&
+                System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Control)
+            {
+                QuickSearch.Focus();
+                QuickSearch.SelectAll();
+                e.Handled = true;
+            }
         };
-
-        if (fileDialog.ShowDialog(this) != true)
+        Loaded += OnLoaded;
+        Closing += (_, e) => e.Cancel = _editor != null && !_editor.CanLeave();
+        Closed += (_, _) =>
         {
-            return;
-        }
-
-        var importDialog = new ImportDialog(fileDialog.FileName) { Owner = this };
-        if (importDialog.ShowDialog() != true || importDialog.SelectedOptions is not { } options)
-        {
-            return;
-        }
-
-        await _viewModel.ImportFromFileAsync(fileDialog.FileName, options);
+            _editor?.Dispose();
+            _viewModel.Dispose();
+        };
     }
 
-    private async void OnScanFolder(object sender, RoutedEventArgs e)
+    private async void OnLoaded(object sender, RoutedEventArgs e)
     {
-        var picker = new OpenFolderDialog
-        {
-            Title = "Chọn thư mục tài liệu QPN để quét",
-            Multiselect = false,
-        };
-
-        if (picker.ShowDialog(this) != true)
-        {
-            return;
-        }
-
         try
         {
+            await _viewModel.LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            _viewModel.StatusText = $"Lỗi khởi tạo: {ex.Message}";
+        }
+    }
+
+    private async void OnImportQpnRequested(object? sender, EventArgs e)
+    {
+        try
+        {
+            var importViewModel = _viewModel.CreateImportViewModel();
+            var dialog = new ImportQpnDialog(importViewModel) { Owner = this };
+
+            if (dialog.ShowDialog() != true || importViewModel.Result is null)
+            {
+                return;
+            }
+
+            await _viewModel.LoadAsync();
+            _viewModel.StatusText =
+                $"Đã nhập {importViewModel.Result.Inserted:N0} QPN · "
+                + $"bỏ qua {importViewModel.Result.Skipped:N0} · "
+                + $"{importViewModel.Result.Invalid:N0} không hợp lệ";
+        }
+        catch (Exception ex)
+        {
+            _viewModel.StatusText = $"Nhập QPN thất bại: {ex.Message}";
+        }
+    }
+
+    private async void OnImportExcelRequested(object? sender, EventArgs e)
+    {
+        try
+        {
+            var fileDialog = new OpenFileDialog
+            {
+                Title = "Chọn file danh sách QPN",
+                Filter = "Excel (*.xlsx;*.xls)|*.xlsx;*.xls|Tất cả file (*.*)|*.*",
+                CheckFileExists = true,
+            };
+
+            if (fileDialog.ShowDialog(this) != true)
+            {
+                return;
+            }
+
+            var importDialog = new ImportDialog(fileDialog.FileName) { Owner = this };
+            if (importDialog.ShowDialog() != true || importDialog.SelectedOptions is not { } options)
+            {
+                return;
+            }
+
+            await _viewModel.ImportFromFileAsync(fileDialog.FileName, options);
+        }
+        catch (Exception ex)
+        {
+            _viewModel.StatusText = $"Nhập từ tệp thất bại: {ex.Message}";
+        }
+    }
+
+    private async void OnScanFolderRequested(object? sender, EventArgs e)
+    {
+        try
+        {
+            var picker = new OpenFolderDialog
+            {
+                Title = "Chọn thư mục tài liệu QPN để quét",
+                Multiselect = false,
+            };
+
+            if (picker.ShowDialog(this) != true)
+            {
+                return;
+            }
+
             var summary = await _viewModel.ScanFolderAsync(picker.FolderName);
             var message = summary.RootMissing
                 ? "Thư mục không còn tồn tại. Hãy chọn lại một thư mục đang truy cập được."
@@ -83,7 +174,6 @@ public partial class MainWindow : Window
                     + $"Cập nhật: {summary.Updated:N0}\n"
                     + $"Đổi tên: {summary.Renamed:N0}\n"
                     + $"Không khả dụng: {summary.MarkedUnavailable:N0}\n"
-                    + $"Tạm bỏ qua: {summary.TemporarySkipped + summary.Unstable + summary.Locked:N0}\n"
                     + $"Thời gian: {summary.Duration.TotalSeconds:0.0} giây";
 
             MessageBox.Show(
@@ -95,7 +185,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            _viewModel.StatusText = "Quét thư mục thất bại. Chọn thư mục khác rồi thử lại.";
+            _viewModel.StatusText = $"Quét thư mục thất bại: {ex.Message}";
             MessageBox.Show(
                 this,
                 $"Không thể quét thư mục. Tài liệu nguồn không bị thay đổi.\n\nChi tiết: {ex.Message}",
@@ -117,15 +207,5 @@ public partial class MainWindow : Window
         _viewModel.StatusText = _isDarkMode
             ? "Đã bật giao diện tối"
             : "Đã bật giao diện sáng";
-    }
-
-    private void OnPreviewKeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
-        {
-            SearchBox.Focus();
-            SearchBox.SelectAll();
-            e.Handled = true;
-        }
     }
 }

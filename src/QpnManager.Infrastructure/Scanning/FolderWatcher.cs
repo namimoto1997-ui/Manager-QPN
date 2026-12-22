@@ -30,7 +30,7 @@ public sealed class FolderWatcher : IDisposable
 
     private int _rescanNeeded;
     private int _completedBatches;
-    private bool _disposed;
+    private int _disposed;
 
     public FolderWatcher(
         string rootPath,
@@ -57,7 +57,7 @@ public sealed class FolderWatcher : IDisposable
         };
         _watcher.Created += OnChanged;
         _watcher.Changed += OnChanged;
-        _watcher.Deleted += OnChanged;
+        _watcher.Deleted += OnDeleted;
         _watcher.Renamed += OnRenamed;
         _watcher.Error += OnWatcherError;
 
@@ -75,12 +75,11 @@ public sealed class FolderWatcher : IDisposable
 
     public void Dispose()
     {
-        if (_disposed)
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
         {
             return;
         }
 
-        _disposed = true;
         _watcher.EnableRaisingEvents = false;
         _watcher.Dispose();
         _timer.Dispose();
@@ -91,7 +90,7 @@ public sealed class FolderWatcher : IDisposable
 
     private void OnChanged(object sender, FileSystemEventArgs e)
     {
-        if (_disposed)
+        if (Volatile.Read(ref _disposed) != 0)
         {
             return;
         }
@@ -100,9 +99,21 @@ public sealed class FolderWatcher : IDisposable
         Schedule();
     }
 
+    private void OnDeleted(object sender, FileSystemEventArgs e)
+    {
+        if (Volatile.Read(ref _disposed) != 0)
+        {
+            return;
+        }
+
+        _paths[e.FullPath] = 0;
+        Interlocked.Exchange(ref _rescanNeeded, 1);
+        Schedule();
+    }
+
     private void OnRenamed(object sender, RenamedEventArgs e)
     {
-        if (_disposed)
+        if (Volatile.Read(ref _disposed) != 0)
         {
             return;
         }
@@ -115,7 +126,7 @@ public sealed class FolderWatcher : IDisposable
 
     private void OnWatcherError(object sender, ErrorEventArgs e)
     {
-        if (_disposed)
+        if (Volatile.Read(ref _disposed) != 0)
         {
             return;
         }
@@ -140,7 +151,7 @@ public sealed class FolderWatcher : IDisposable
 
     private async Task FlushAsync()
     {
-        if (_disposed)
+        if (Volatile.Read(ref _disposed) != 0)
         {
             return;
         }
@@ -160,10 +171,16 @@ public sealed class FolderWatcher : IDisposable
             return;
         }
 
-        // One handler at a time: a scan reading the index while another writes it is wasted work.
+        CancellationToken token;
         try
         {
-            await _gate.WaitAsync();
+            token = _cts.Token;
+            // One handler at a time: a scan reading the index while another writes it is wasted work.
+            await _gate.WaitAsync(token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
         }
         catch (ObjectDisposedException)
         {
@@ -172,17 +189,21 @@ public sealed class FolderWatcher : IDisposable
 
         try
         {
-            if (_disposed)
+            if (Volatile.Read(ref _disposed) != 0)
             {
                 return;
             }
 
-            await _handler(new WatchBatch(RootPath, paths, requiresRescan), _cts.Token);
+            await _handler(new WatchBatch(RootPath, paths, requiresRescan), token);
             Interlocked.Increment(ref _completedBatches);
         }
         catch (OperationCanceledException)
         {
             // Shutting down.
+        }
+        catch (ObjectDisposedException)
+        {
+            // Disposed while handler was starting.
         }
         catch (Exception ex)
         {
@@ -190,7 +211,14 @@ public sealed class FolderWatcher : IDisposable
         }
         finally
         {
-            _gate.Release();
+            try
+            {
+                _gate.Release();
+            }
+            catch (ObjectDisposedException)
+            {
+                // Disposed while handler was running.
+            }
         }
     }
 }

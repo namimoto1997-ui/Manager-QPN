@@ -10,6 +10,7 @@ namespace QpnManager.Infrastructure.Sqlite;
 public sealed class SqliteQpnRepository : IQpnRepository
 {
     private const int ParameterChunkSize = 400;
+    private const int MaxInsertBatchSize = 300;
 
     private readonly SqliteConnectionFactory _factory;
 
@@ -147,13 +148,14 @@ public sealed class SqliteQpnRepository : IQpnRepository
             return [];
         }
 
+        var effectiveBatchSize = Math.Min(batchSize, MaxInsertBatchSize);
         var created = createdAt.ToString("O");
         var inserted = new List<(long Id, string Code)>(identifiers.Count);
 
         await using var connection = await _factory.OpenAsync(ct);
         await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(ct);
 
-        foreach (var chunk in BatchChunker.Split(identifiers, batchSize))
+        foreach (var chunk in BatchChunker.Split(identifiers, effectiveBatchSize))
         {
             await using var insert = connection.CreateCommand();
             insert.Transaction = transaction;
@@ -183,7 +185,7 @@ public sealed class SqliteQpnRepository : IQpnRepository
         }
 
         // Append-only audit trail: exactly one item per record this call inserted.
-        foreach (var chunk in BatchChunker.Split(inserted, batchSize))
+        foreach (var chunk in BatchChunker.Split(inserted, effectiveBatchSize))
         {
             await using var item = connection.CreateCommand();
             item.Transaction = transaction;
@@ -224,7 +226,7 @@ public sealed class SqliteQpnRepository : IQpnRepository
         await using var connection = await _factory.OpenAsync(ct);
         await using var cmd = connection.CreateCommand();
         cmd.CommandText = """
-            SELECT model, part_number, customer, process, occurred_on, defect, quantity, cause
+            SELECT model, part_number, customer, process, occurred_on, defect, quantity, cause, improvement
               FROM qpn_records WHERE code = $code;
             """;
         cmd.Parameters.AddWithValue("$code", code ?? string.Empty);
@@ -248,7 +250,8 @@ public sealed class SqliteQpnRepository : IQpnRepository
             occurredOn,
             reader.IsDBNull(5) ? null : reader.GetString(5),
             reader.IsDBNull(6) ? null : reader.GetInt32(6),
-            reader.IsDBNull(7) ? null : reader.GetString(7));
+            reader.IsDBNull(7) ? null : reader.GetString(7),
+            reader.IsDBNull(8) ? null : reader.GetString(8));
     }
 
     public async Task SaveDetailsAsync(string code, QpnRecordDetails details, DateTimeOffset updatedAt, CancellationToken ct = default)
@@ -260,7 +263,7 @@ public sealed class SqliteQpnRepository : IQpnRepository
         cmd.CommandText = """
             UPDATE qpn_records
                SET model = $model, part_number = $part, customer = $customer, process = $process,
-                   occurred_on = $occurred, defect = $defect, quantity = $quantity, cause = $cause,
+                   occurred_on = $occurred, defect = $defect, quantity = $quantity, cause = $cause, improvement = $improvement,
                    updated_at = $updated
              WHERE code = $code;
             """;
@@ -273,6 +276,7 @@ public sealed class SqliteQpnRepository : IQpnRepository
         cmd.Parameters.AddWithValue("$defect", (object?)details.Defect ?? DBNull.Value);
         cmd.Parameters.AddWithValue("$quantity", details.Quantity is null ? DBNull.Value : details.Quantity.Value);
         cmd.Parameters.AddWithValue("$cause", (object?)details.Cause ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$improvement", (object?)details.Improvement ?? DBNull.Value);
         cmd.Parameters.AddWithValue("$updated", updatedAt.ToString("O"));
         await cmd.ExecuteNonQueryAsync(ct);
     }
@@ -326,6 +330,18 @@ public sealed class SqliteQpnRepository : IQpnRepository
                    AND NOT EXISTS (
                        SELECT 1 FROM qpn_file_links l WHERE l.qpn_id = qpn_records.id
                    )
+                   AND NOT EXISTS (
+                       SELECT 1 FROM deadlines d WHERE d.qpn_id = qpn_records.id
+                   )
+                   AND NOT EXISTS (
+                       SELECT 1 FROM workflow_history w WHERE w.qpn_id = qpn_records.id
+                   )
+                   AND NOT EXISTS (
+                       SELECT 1 FROM qpn_metadata m WHERE m.qpn_id = qpn_records.id
+                   )
+                   AND NOT EXISTS (
+                       SELECT 1 FROM matching_candidates c WHERE c.qpn_id = qpn_records.id
+                   )
                    AND note IS NULL
                    AND model IS NULL
                    AND part_number IS NULL
@@ -334,7 +350,7 @@ public sealed class SqliteQpnRepository : IQpnRepository
                    AND occurred_on IS NULL
                    AND defect IS NULL
                    AND quantity IS NULL
-                   AND cause IS NULL;
+                   AND cause IS NULL AND improvement IS NULL;
                 """;
             delete.Parameters.AddWithValue("$batch", batchId);
             deleted = await delete.ExecuteNonQueryAsync(ct);

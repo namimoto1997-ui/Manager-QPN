@@ -8,12 +8,13 @@ namespace QpnManager.Infrastructure.Sqlite;
 /// </summary>
 public static class SqliteMigrations
 {
-    public const int LatestVersion = 2;
+    public const int LatestVersion = 3;
 
     public static IReadOnlyList<Migration> All { get; } =
     [
         new Migration(1, "initial_schema", InitialSchema),
         new Migration(2, "qpn_record_details", QpnRecordDetailsSchema),
+        new Migration(3, "qpn_improvement", "ALTER TABLE qpn_records ADD COLUMN improvement TEXT NULL;"),
     ];
 
     public static async Task<int> MigrateAsync(SqliteConnection connection, CancellationToken ct = default)
@@ -52,7 +53,14 @@ public static class SqliteMigrations
                 backupDirectory,
                 $"{Path.GetFileNameWithoutExtension(connection.DataSource)}.v{current}.{DateTimeOffset.UtcNow:yyyyMMddHHmmssfff}.bak");
 
-            await using var backupConnection = new SqliteConnection($"Data Source={backupPath}");
+            var backupConnectionString = new SqliteConnectionStringBuilder
+            {
+                DataSource = backupPath,
+                Mode = SqliteOpenMode.ReadWriteCreate,
+                Pooling = false,
+            }.ToString();
+
+            await using var backupConnection = new SqliteConnection(backupConnectionString);
             await backupConnection.OpenAsync(ct);
             connection.BackupDatabase(backupConnection);
             await backupConnection.CloseAsync();

@@ -12,7 +12,8 @@ public sealed record QpnRecordDetails(
     DateOnly? OccurredOn,
     string? Defect,
     int? Quantity,
-    string? Cause)
+    string? Cause,
+    string? Improvement = null)
 {
     public static QpnRecordDetails Empty { get; } = new(null, null, null, null, null, null, null, null);
 }

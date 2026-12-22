@@ -99,4 +99,29 @@ public sealed class ImportUndoTests : IDisposable
         Assert.NotNull(await _repository.FindAsync("261130004"));
         Assert.Null(await _repository.FindAsync("261121001"));
     }
+
+    [Fact]
+    public async Task Undo_keeps_records_that_have_deadlines_or_metadata()
+    {
+        var preview = await _service.PreviewPasteAsync("261130004\n261121001");
+        var result = await _service.CommitAsync(preview);
+        var qpnId = (await _repository.FindAsync("261130004"))!.Id;
+
+        await using (var connection = await _factory.OpenAsync())
+        {
+            await using var cmd = connection.CreateCommand();
+            cmd.CommandText = """
+                INSERT INTO deadlines(qpn_id, kind, due_at, state, created_at, updated_at)
+                VALUES ($qpn, 'Countermeasure', '2026-12-31T00:00:00Z', 'OnTrack', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z');
+                """;
+            cmd.Parameters.AddWithValue("$qpn", qpnId);
+            await cmd.ExecuteNonQueryAsync();
+        }
+
+        var deleted = await _service.UndoAsync(result.BatchId);
+
+        Assert.Equal(1, deleted);
+        Assert.NotNull(await _repository.FindAsync("261130004"));
+        Assert.Null(await _repository.FindAsync("261121001"));
+    }
 }

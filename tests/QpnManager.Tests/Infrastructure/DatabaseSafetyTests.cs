@@ -107,4 +107,47 @@ public sealed class DatabaseSafetyTests : IDisposable
         Assert.Equal(0, report.OrphanLinkCount);
         Assert.Equal(0, report.OrphanCandidateCount);
     }
+
+    [Fact]
+    public async Task Health_check_reports_real_counts_and_detects_orphan_links()
+    {
+        var factory = new SqliteConnectionFactory(Path.Combine(_root, "data", "counts.db"));
+        var repository = new SqliteQpnRepository(factory);
+        await repository.EnsureSchemaAsync();
+
+        var batchId = await repository.StartImportBatchAsync("test", DateTimeOffset.UtcNow);
+        await repository.AddQpnAsync(QpnManager.Domain.Qpn.QpnIdentifier.Parse("261130004"), batchId, DateTimeOffset.UtcNow);
+
+        // Simulate an orphan link created with foreign keys disabled.
+        await using (var connection = await factory.OpenAsync())
+        {
+            await using var cmd = connection.CreateCommand();
+            cmd.CommandText = """
+                PRAGMA foreign_keys = OFF;
+                INSERT INTO qpn_file_links(qpn_id, file_index_id, link_type, is_confirmed, created_at)
+                VALUES (999999, 888888, 'Qpn', 0, '2026-01-01T00:00:00Z');
+                PRAGMA foreign_keys = ON;
+                """;
+            await cmd.ExecuteNonQueryAsync();
+        }
+
+        var checker = new DatabaseHealthChecker(factory);
+        var report = await checker.CheckAsync();
+
+        Assert.Equal(1, report.QpnCount);
+        Assert.Equal(1, report.OrphanLinkCount);
+    }
+
+    [Fact]
+    public async Task Backup_succeeds_when_database_path_contains_semicolon()
+    {
+        var dir = Path.Combine(_root, "dir;semi");
+        var factory = new SqliteConnectionFactory(Path.Combine(dir, "qpn.db"));
+        var repository = new SqliteQpnRepository(factory);
+        await repository.EnsureSchemaAsync();
+
+        var backupPath = await factory.BackupAsync();
+
+        Assert.True(File.Exists(backupPath));
+    }
 }

@@ -1,5 +1,13 @@
 # REQUIREMENTS — QPN Manager
 
+INT-11. Quản lý QPN can preview and save all active records with linked Final PPTX files in one batch independent of the visible filter. Use offline text/OCR, skip ambiguous or unavailable files, preserve existing values by default and never clear a missing field. Require explicit save, support cancellation and verify source and record identity before writing.
+
+INT-10. Standardization is a normal sidebar item. Dark mode uses readable text on the manager and editor without changing slide content. A shared Windows-user protected API key serves explicit AI requests in Manager and the embedded editor. Default workflows and OCR remain offline.
+
+INT-09. Read Vietnamese cause and improvement from embedded images in Final PPTX offline, including image-only headings and mixed text/images. Report OCR usage, unreadable images and slide references before save. Validate five synthetic files against expected text without modifying sources.
+
+INT-08. From a linked Final PPTX, read cause and improvement offline, show source slides for review, leave missing fields intact and persist only on explicit record save. Require a choice for ambiguous versions. Preserve source files and notes. Include improvement in search and Excel.
+
 Every requirement has an ID used by tasks, tests and the traceability matrix.
 `[x]` = implemented and verified on the Linux build host, `[~]` = implemented but not verified here,
 `[ ]` = not started.
@@ -13,6 +21,20 @@ Every requirement has an ID used by tasks, tests and the traceability matrix.
 | ENV-03 | All data stored locally | [x] (SQLite design) |
 | ENV-04 | Vietnamese UI, multilingual data | [~] (strings present) |
 | ENV-05 | Microsoft Office desktop may be installed; app must not require it for Core | [x] (ports only) |
+
+INT-07. One portable entry point opens the Manager overview. Standalone and linked editing share the main window. Back returns to the prior screen. The packaged editor requires no manual path selection. Supersedes INT-01 through INT-04.
+
+## 1a. Unified Windows workspace (INT)
+
+INT-06. Open the selected linked PPTX from Manager directly in offline editing mode. If multiple presentations exist require a specific choice. Save a new PPTX under data/edits with the original record and link type, preserving the source. Reject stale links and mismatched sessions. Cancel leaves the record unchanged.
+
+| ID | Requirement | Status |
+|---|---|---|
+| INT-01 | Start in a Windows dashboard named QPN Workspace with entries for QPN Manager and Tool sửa QPN | [x] |
+| INT-02 | Open QPN Manager from the dashboard without starting a second Manager instance | [x] |
+| INT-03 | Run the report editor on loopback and show it inside the dashboard; never open an external browser automatically | [x] |
+| INT-04 | Accept a local editor executable or development launcher path, remember it per Windows user, and show startup errors | [~] (picker and failure UI built; path persistence not UI tested) |
+| INT-05 | Closing the dashboard stops only its own editor process; QPN source documents remain untouched | [x] |
 
 ## 2. QPN identity (IDN)
 
@@ -114,3 +136,9 @@ FR-305 link to source document; FR-306 no auto-confirmation of effectiveness. Al
 4. `261130004-VOC.pptx` does **not** match `261130004` exactly (candidate only) and matches `261130004-VOC`.
 5. `261130004-VOC-v2.pptx` matches `261130004-VOC` exactly.
 6. Renaming a source file never changes its content (fingerprint unchanged).
+
+## Ghép nội dung khi chuẩn hóa
+- T036 Tách chữ, bảng và ảnh PPTX phụ trong phiên chính, không đổi bản gốc hoặc nhập nguyên slide.
+- T037 Tạo slide trống công đoạn hoặc kiểm soát, chọn nội dung vào từng cột, xem trước và xuất cả khi trống.
+- T038 Kiểm tra bằng PPTX giả, build Workspace riêng.
+Mẫu mới theo ảnh INTOPS dùng tiêu đề 4. ĐỐI SÁCH CẢI TIẾN và 5. ĐỐI SÁCH KIỂM SOÁT, hai đường ngang, oval xám, vạch vàng và logo. Khi chưa chèn nội dung, vùng bên phải để trắng cả trong preview và PPTX.

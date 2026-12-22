@@ -25,7 +25,14 @@ internal static class CorpusReportCommand
             return 2;
         }
 
-        var all = Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories).ToList();
+        var enumOptions = new EnumerationOptions
+        {
+            RecurseSubdirectories = true,
+            IgnoreInaccessible = true,
+            AttributesToSkip = FileAttributes.ReparsePoint,
+            ReturnSpecialDirectories = false,
+        };
+        var all = Directory.EnumerateFiles(root, "*", enumOptions).ToList();
         var sources = all
             .Where(p => !OfficeTempFileFilter.IsTemporary(p))
             .Where(p => !NonDocumentExtensions.Contains(Path.GetExtension(p)))

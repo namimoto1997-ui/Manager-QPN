@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+*.egg-info/
+.pytest_cache/
+backend/data/sessions/
+
+# Node.js / Frontend
+node_modules/
+frontend/dist/
+build/
+*.log
+.env*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/
+
+# Portable build outputs
+dist-portable/
+build-portable/
+qpn_sessions/
+
+build-workspace/
+*.tsbuildinfo
+*.spec
+*.exe
+*.dll
+*.key
+*.pem
+*.pfx
+*.zip
+*.ppt
+*.pptm
+*.xlsm
+*.csv
+*.sqlite*
+*credentials*.json
+*secrets*.json

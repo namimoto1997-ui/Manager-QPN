@@ -18,13 +18,29 @@ public partial class ImportQpnDialog : Window
     }
 
     private async void OnPreview(object sender, RoutedEventArgs e)
-        => await _viewModel.PreviewAsync();
+    {
+        try
+        {
+            await _viewModel.PreviewAsync();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"Lỗi xem trước: {ex.Message}", "Nhập QPN", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
 
     private async void OnCommit(object sender, RoutedEventArgs e)
     {
-        if (await _viewModel.CommitAsync())
+        try
         {
-            DialogResult = true;
+            if (await _viewModel.CommitAsync())
+            {
+                DialogResult = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"Lỗi nhập dữ liệu: {ex.Message}", "Nhập QPN", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 

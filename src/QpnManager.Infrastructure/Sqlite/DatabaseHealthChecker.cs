@@ -67,14 +67,24 @@ public sealed class DatabaseHealthChecker
             }
         }
 
-        long qpnCount = await ScalarCountAsync(connection, "SELECT COUNT(*) FROM qpn_records;", ct);
-        long fileCount = await ScalarCountAsync(connection, "SELECT COUNT(*) FROM file_index;", ct);
-        long availableCount = await ScalarCountAsync(connection, "SELECT COUNT(*) FROM file_index WHERE is_available = 1;", ct);
-        long watchCount = await ScalarCountAsync(connection, "SELECT COUNT(*) FROM watch_folders;", ct);
-        long enabledWatchCount = await ScalarCountAsync(connection, "SELECT COUNT(*) FROM watch_folders WHERE is_enabled = 1;", ct);
+        long qpnCount = TableExists(connection, "qpn_records")
+            ? await ScalarCountAsync(connection, "SELECT COUNT(*) FROM qpn_records;", ct)
+            : 0;
+        long fileCount = TableExists(connection, "file_index")
+            ? await ScalarCountAsync(connection, "SELECT COUNT(*) FROM file_index;", ct)
+            : 0;
+        long availableCount = TableExists(connection, "file_index")
+            ? await ScalarCountAsync(connection, "SELECT COUNT(*) FROM file_index WHERE is_available = 1;", ct)
+            : 0;
+        long watchCount = TableExists(connection, "watch_folders")
+            ? await ScalarCountAsync(connection, "SELECT COUNT(*) FROM watch_folders;", ct)
+            : 0;
+        long enabledWatchCount = TableExists(connection, "watch_folders")
+            ? await ScalarCountAsync(connection, "SELECT COUNT(*) FROM watch_folders WHERE is_enabled = 1;", ct)
+            : 0;
 
         long orphanLinks = 0;
-        if (TableExists(connection, "qpn_file_links"))
+        if (TableExists(connection, "qpn_file_links") && TableExists(connection, "qpn_records") && TableExists(connection, "file_index"))
         {
             orphanLinks = await ScalarCountAsync(connection,
                 """
@@ -86,7 +96,7 @@ public sealed class DatabaseHealthChecker
         }
 
         long orphanCandidates = 0;
-        if (TableExists(connection, "matching_candidates"))
+        if (TableExists(connection, "matching_candidates") && TableExists(connection, "qpn_records") && TableExists(connection, "file_index"))
         {
             orphanCandidates = await ScalarCountAsync(connection,
                 """
@@ -143,11 +153,6 @@ public sealed class DatabaseHealthChecker
 
     private static async Task<long> ScalarCountAsync(SqliteConnection connection, string sql, CancellationToken ct)
     {
-        if (!TableExists(connection, "sqlite_master"))
-        {
-            return 0;
-        }
-
         await using var cmd = connection.CreateCommand();
         cmd.CommandText = sql;
         return Convert.ToInt64(await cmd.ExecuteScalarAsync(ct));

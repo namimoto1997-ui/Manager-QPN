@@ -29,11 +29,15 @@ public sealed class SqliteFileIndexStore : IFileIndexStore
         var separator = Path.DirectorySeparatorChar;
         var prefix = root.EndsWith(separator) ? root : root + separator;
 
+        var prefixMatch = OperatingSystem.IsWindows()
+            ? "substr(path, 1, length($prefix)) = $prefix COLLATE NOCASE"
+            : "substr(path, 1, length($prefix)) = $prefix";
+
         await using var connection = await _factory.OpenAsync(ct);
         await using var cmd = connection.CreateCommand();
-        cmd.CommandText = SelectColumns + """
+        cmd.CommandText = SelectColumns + $"""
              FROM file_index
-             WHERE substr(path, 1, length($prefix)) = $prefix
+             WHERE {prefixMatch}
                AND ($recursive = 1 OR instr(substr(path, length($prefix) + 1), $sep) = 0)
              ORDER BY path;
             """;

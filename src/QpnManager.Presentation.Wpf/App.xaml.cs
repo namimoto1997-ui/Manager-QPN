@@ -9,7 +9,7 @@ public partial class App : System.Windows.Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        _instanceLock = SingleInstanceLock.TryAcquire("QpnManager.SingleInstance");
+        _instanceLock = SingleInstanceLock.TryAcquire(@"Local\QpnManager.SingleInstance");
         if (!_instanceLock.IsAcquired)
         {
             Shutdown();

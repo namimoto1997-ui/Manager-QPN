@@ -1,5 +1,28 @@
 # QPN Manager (QPN-Desk)
 
+## QPN Workspace (Windows dashboard)
+
+**QPN Workspace** opens with the overview, Manager and report editor in one Windows window. Use **Chuẩn hóa & ghép** for a standalone file or **Quản lý QPN → Sửa PPTX → Lưu về hồ sơ** for a new version attached to the selected record. The original remains intact. The embedded editor uses WebView2 and starts a temporary local service on loopback.
+
+The editor source is in [editor](editor/). On Windows, prepare the local dependencies once
+with Python 3.11, Node.js and the .NET 10 SDK. Keep the virtual environment, installed
+packages, session files and API credentials out of Git.
+
+```powershell
+py -3.11 -m venv editor\backend\.venv
+.\editor\backend\.venv\Scripts\python.exe -m pip install -r editor\backend\requirements.txt pyinstaller
+npm.cmd ci --prefix editor\frontend
+```
+
+Build the combined portable folder from the repository root. The first build needs
+the OCR assets in `artifacts/ocr` or downloads them via `scripts/prepare-ocr.ps1`.
+
+```powershell
+.\scripts\build-workspace.ps1
+```
+
+Run the published `QpnManager.exe` or the renamed `QPN-Workspace.exe` from the portable ZIP in a writable directory. Keep the adjacent `data` directory when moving the app.
+
 Quality Management & Intelligence System for QPN (quality problem notification) records: daily QPN lists,
 automatic linkage of QPN documents (.pptx/.xlsx/.xls) with countermeasure documents (.pptx), in-app Office
 preview, deadlines, reporting and an optional local AI layer.

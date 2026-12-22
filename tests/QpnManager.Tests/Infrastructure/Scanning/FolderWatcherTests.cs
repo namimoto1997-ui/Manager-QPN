@@ -51,12 +51,20 @@ public sealed class FolderWatcherTests
         var path = harness.Write("261130004.pptx", "document");
         await harness.ScanAsync();
 
+        var sawFullRescan = false;
         using var watcher = new FolderWatcher(
             harness.DocsPath,
             recursive: true,
             debounce: TimeSpan.FromMilliseconds(250),
             handler: async (batch, ct) =>
-                await harness.Indexer.ScanAsync(batch.RootPath, ScanOptions.Immediate, ct));
+            {
+                if (batch.RequiresFullRescan)
+                {
+                    sawFullRescan = true;
+                }
+
+                await harness.Indexer.ScanAsync(batch.RootPath, ScanOptions.Immediate, ct);
+            });
 
         watcher.Start();
         File.Delete(path);
@@ -68,6 +76,7 @@ public sealed class FolderWatcherTests
         var row = await harness.RowAsync(path);
         Assert.NotNull(row);
         Assert.False(row!.IsAvailable);
+        Assert.True(sawFullRescan);
     }
 
     private static async Task WaitUntilAsync(Func<Task<bool>> condition, TimeSpan timeout)

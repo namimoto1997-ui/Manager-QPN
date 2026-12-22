@@ -11,6 +11,7 @@ namespace QpnManager.Infrastructure.Import;
 /// </summary>
 public sealed class ExcelCodeSourceReader : ICodeSourceReader
 {
+    private const int MaxValuesPerImport = 2_000_000;
     private static int _codePagesRegistered;
 
     public ExcelCodeSourceReader()
@@ -54,15 +55,36 @@ public sealed class ExcelCodeSourceReader : ICodeSourceReader
             {
                 ct.ThrowIfCancellationRequested();
                 totalRows++;
+                var rowColumns = reader.FieldCount;
+                if (rowColumns > columnCount)
+                {
+                    columnCount = rowColumns;
+                }
+
                 if (previewRows.Count < previewRowCount)
                 {
-                    var values = new string?[columnCount];
-                    for (var index = 0; index < columnCount; index++)
+                    var values = new string?[rowColumns];
+                    for (var index = 0; index < rowColumns; index++)
                     {
                         values[index] = Format(reader.IsDBNull(index) ? null : reader.GetValue(index));
                     }
 
                     previewRows.Add(values);
+                }
+            }
+
+            // Normalize preview row widths if a later row had more columns than an earlier preview row.
+            for (var r = 0; r < previewRows.Count; r++)
+            {
+                if (previewRows[r].Count < columnCount)
+                {
+                    var padded = new string?[columnCount];
+                    for (var c = 0; c < previewRows[r].Count; c++)
+                    {
+                        padded[c] = previewRows[r][c];
+                    }
+
+                    previewRows[r] = padded;
                 }
             }
 
@@ -101,15 +123,21 @@ public sealed class ExcelCodeSourceReader : ICodeSourceReader
                 continue;
             }
 
-            // A selected column is read alone; without a selection every column is read.
-            var (first, last) = column is { } selected ? (selected, selected) : (0, reader.FieldCount - 1);
-
             while (reader.Read())
             {
-                for (var index = first; index <= last && index < reader.FieldCount; index++)
+                ct.ThrowIfCancellationRequested();
+                var rowFirst = column is { } selected ? selected : 0;
+                var rowLast = column is { } selectedLast ? selectedLast : reader.FieldCount - 1;
+                for (var index = rowFirst; index <= rowLast && index < reader.FieldCount; index++)
                 {
                     if (!reader.IsDBNull(index) && Format(reader.GetValue(index)) is { } text)
                     {
+                        if (values.Count >= MaxValuesPerImport)
+                        {
+                            throw new InvalidOperationException(
+                                $"Excel source exceeds the safety limit of {MaxValuesPerImport:N0} non-empty cells.");
+                        }
+
                         values.Add(text);
                     }
                 }
@@ -125,11 +153,26 @@ public sealed class ExcelCodeSourceReader : ICodeSourceReader
         var text = value switch
         {
             null => null,
-            double number => ((long)number).ToString(CultureInfo.InvariantCulture),
+            double number => FormatDouble(number),
             DateTime date => date.ToString("yyyyMMdd", CultureInfo.InvariantCulture),
             _ => Convert.ToString(value, CultureInfo.InvariantCulture),
         };
 
         return string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+    }
+
+    private static string? FormatDouble(double number)
+    {
+        if (!double.IsFinite(number))
+        {
+            return null;
+        }
+
+        if (Math.Truncate(number) == number && number is >= -9_007_199_254_740_992d and <= 9_007_199_254_740_992d)
+        {
+            return ((long)number).ToString(CultureInfo.InvariantCulture);
+        }
+
+        return number.ToString("G17", CultureInfo.InvariantCulture);
     }
 }

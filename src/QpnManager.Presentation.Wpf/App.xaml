@@ -5,28 +5,28 @@
     <Application.Resources>
         <ResourceDictionary>
             <!-- Semantic colour tokens: industrial slate + quality/status teal. -->
-            <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F6F8FB" />
+            <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F8F6FA" />
             <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
-            <SolidColorBrush x:Key="SurfaceMutedBrush" Color="#F1F5F9" />
-            <SolidColorBrush x:Key="SidebarBrush" Color="#0F172A" />
-            <SolidColorBrush x:Key="SidebarHoverBrush" Color="#1E293B" />
-            <SolidColorBrush x:Key="AccentBrush" Color="#0F766E" />
-            <SolidColorBrush x:Key="AccentHoverBrush" Color="#115E59" />
-            <SolidColorBrush x:Key="TextPrimaryBrush" Color="#0F172A" />
-            <SolidColorBrush x:Key="MutedTextBrush" Color="#475569" />
-            <SolidColorBrush x:Key="BorderBrush" Color="#E2E8F0" />
+            <SolidColorBrush x:Key="SurfaceMutedBrush" Color="#F3EFF6" />
+            <SolidColorBrush x:Key="SidebarBrush" Color="#271C30" />
+            <SolidColorBrush x:Key="SidebarHoverBrush" Color="#392B43" />
+            <SolidColorBrush x:Key="AccentBrush" Color="#783F82" />
+            <SolidColorBrush x:Key="AccentHoverBrush" Color="#60316A" />
+            <SolidColorBrush x:Key="TextPrimaryBrush" Color="#271C30" />
+            <SolidColorBrush x:Key="MutedTextBrush" Color="#62576B" />
+            <SolidColorBrush x:Key="BorderBrush" Color="#E5DFEA" />
             <SolidColorBrush x:Key="SuccessBrush" Color="#047857" />
             <SolidColorBrush x:Key="WarningBrush" Color="#B45309" />
             <SolidColorBrush x:Key="DangerBrush" Color="#B91C1C" />
-            <SolidColorBrush x:Key="FocusBrush" Color="#14B8A6" />
+            <SolidColorBrush x:Key="FocusBrush" Color="#C58AD4" />
             <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF" />
-            <SolidColorBrush x:Key="SidebarTextBrush" Color="#E2E8F0" />
-            <SolidColorBrush x:Key="SidebarMutedTextBrush" Color="#94A3B8" />
-            <SolidColorBrush x:Key="SidebarBorderBrush" Color="#1E293B" />
-            <SolidColorBrush x:Key="SidebarSelectedBrush" Color="#1C3344" />
-            <SolidColorBrush x:Key="AlternateRowBrush" Color="#FAFCFD" />
-            <SolidColorBrush x:Key="HoverRowBrush" Color="#F0FDFA" />
-            <SolidColorBrush x:Key="SelectedRowBrush" Color="#CCFBF1" />
+            <SolidColorBrush x:Key="SidebarTextBrush" Color="#E5DFEA" />
+            <SolidColorBrush x:Key="SidebarMutedTextBrush" Color="#C9B9D2" />
+            <SolidColorBrush x:Key="SidebarBorderBrush" Color="#392B43" />
+            <SolidColorBrush x:Key="SidebarSelectedBrush" Color="#54365F" />
+            <SolidColorBrush x:Key="AlternateRowBrush" Color="#FCFBFD" />
+            <SolidColorBrush x:Key="HoverRowBrush" Color="#F7F0FA" />
+            <SolidColorBrush x:Key="SelectedRowBrush" Color="#EBD9F1" />
             <SolidColorBrush x:Key="SuccessSurfaceBrush" Color="#ECFDF5" />
             <SolidColorBrush x:Key="WarningSurfaceBrush" Color="#FFF7ED" />
             <SolidColorBrush x:Key="DangerSurfaceBrush" Color="#FEF2F2" />
@@ -34,13 +34,68 @@
             <SolidColorBrush x:Key="OverlayBrush" Color="#D9FFFFFF" />
 
             <Style TargetType="Window">
-                <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
-                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontFamily" Value="Segoe UI" />
+                <Setter Property="FontSize" Value="15" />
                 <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
                 <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
-                <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
+                <Setter Property="TextOptions.TextRenderingMode" Value="Auto" />
             </Style>
 
+            <Style TargetType="UserControl">
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            </Style>
+            <Style TargetType="CheckBox">
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            </Style>
+            <Style TargetType="Label">
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            </Style>
+            <Style TargetType="ListBox">
+                <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            </Style>
+            <Style TargetType="ListBoxItem">
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Border Background="{TemplateBinding Background}" Padding="4">
+                                <ContentPresenter />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource HoverRowBrush}"/></Trigger>
+                                <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource SelectedRowBrush}"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="TabControl">
+                <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            </Style>
+            <Style TargetType="TabItem">
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                <Setter Property="Background" Value="{DynamicResource SurfaceMutedBrush}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="TabItem">
+                            <Border Background="{TemplateBinding Background}" Padding="12,8" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,0,0,2">
+                                <ContentPresenter ContentSource="Header" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                    <Setter Property="Background" Value="{DynamicResource SelectedRowBrush}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
             <Style x:Key="CardStyle" TargetType="Border">
                 <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
                 <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
@@ -50,7 +105,7 @@
 
             <Style x:Key="BaseButtonStyle" TargetType="Button">
                 <Setter Property="MinHeight" Value="40" />
-                <Setter Property="Padding" Value="16,8" />
+                <Setter Property="Padding" Value="12,7" />
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="Cursor" Value="Hand" />
                 <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -102,6 +157,7 @@
                 <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
             </Style>
 
+            <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}"/>
             <Style x:Key="IconButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
                 <Setter Property="MinWidth" Value="40" />
                 <Setter Property="Width" Value="40" />
@@ -110,9 +166,24 @@
                 <Setter Property="FontSize" Value="15" />
             </Style>
 
+            <Style TargetType="ComboBox">
+                <Setter Property="MinHeight" Value="40" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Padding" Value="10,0,6,0" />
+            </Style>
+            <Style TargetType="DatePicker">
+                <Setter Property="Language" Value="vi-VN" />
+                <Setter Property="MinHeight" Value="40" />
+                <Setter Property="Padding" Value="6,0,2,0" />
+            </Style>
+            <Style TargetType="DatePickerTextBox">
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+
             <Style TargetType="TextBox">
                 <Setter Property="MinHeight" Value="40" />
-                <Setter Property="Padding" Value="12,8" />
+                <Setter Property="Padding" Value="12,7" />
                 <Setter Property="VerticalContentAlignment" Value="Center" />
                 <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
                 <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
@@ -128,6 +199,8 @@
             </Style>
 
             <Style TargetType="DataGrid">
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                <Setter Property="RowBackground" Value="{DynamicResource SurfaceBrush}" />
                 <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
                 <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="GridLinesVisibility" Value="Horizontal" />
@@ -141,23 +214,26 @@
 
             <Style TargetType="DataGridColumnHeader">
                 <Setter Property="Height" Value="44" />
-                <Setter Property="Padding" Value="12,0" />
+                <Setter Property="Padding" Value="8,0" />
                 <Setter Property="Background" Value="{DynamicResource SurfaceMutedBrush}" />
                 <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
                 <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
                 <Setter Property="BorderThickness" Value="0,0,0,1" />
-                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontSize" Value="13" />
                 <Setter Property="FontWeight" Value="SemiBold" />
             </Style>
 
             <Style TargetType="DataGridCell">
-                <Setter Property="Padding" Value="12,0" />
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="8,0" />
                 <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="VerticalContentAlignment" Value="Center" />
                 <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             </Style>
 
             <Style TargetType="DataGridRow">
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
                 <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="FocusVisualStyle" Value="{x:Null}" />
                 <Style.Triggers>

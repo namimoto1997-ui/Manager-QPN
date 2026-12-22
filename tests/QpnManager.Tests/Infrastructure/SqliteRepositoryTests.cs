@@ -130,11 +130,13 @@ public sealed class SqliteRepositoryTests : IDisposable
 
         var details = new QpnRecordDetails(
             "A-100", "PN-77", "Khách hàng A", "Lắp ráp",
-            new DateOnly(2026, 11, 21), "Nứt", 3, "Dụng cụ mòn");
+            new DateOnly(2026, 11, 21), "Nứt", 3, "Dụng cụ mòn", "Thay dụng cụ định kỳ");
         await _repository.SaveDetailsAsync("261130004", details, DateTimeOffset.UtcNow);
 
         var loaded = await _repository.GetDetailsAsync("261130004");
         Assert.Equal(details, loaded);
+        var overview = await new QpnManager.Infrastructure.Workspace.SqliteWorkspaceStore(_factory).ListOverviewAsync();
+        Assert.Equal(details.Improvement, overview.Single(x => x.Code == "261130004").Improvement);
 
         var record = await _repository.FindAsync("261130004");
         Assert.NotNull(record);

@@ -76,7 +76,14 @@ public sealed class SqliteConnectionFactory
             backupDirectory,
             $"{Path.GetFileNameWithoutExtension(DatabasePath)}.{DateTimeOffset.UtcNow:yyyyMMddHHmmssfff}.bak");
 
-        await using var destination = new SqliteConnection($"Data Source={backupPath}");
+        var backupConnectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = backupPath,
+            Mode = SqliteOpenMode.ReadWriteCreate,
+            Pooling = false,
+        }.ToString();
+
+        await using var destination = new SqliteConnection(backupConnectionString);
         await destination.OpenAsync(ct);
 
         await using var source = await OpenAsync(ct);

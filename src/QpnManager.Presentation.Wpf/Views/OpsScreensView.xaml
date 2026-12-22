@@ -1,0 +1,327 @@
+<UserControl x:Class="QpnManager.Presentation.Wpf.Views.OpsScreensView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:QpnManager.Presentation.Wpf.ViewModels">
+    <UserControl.Resources>
+        <Style x:Key="ScreenPanelStyle" TargetType="Grid">
+            <Setter Property="Visibility" Value="Collapsed" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <!-- 11. CƠ SỞ TRI THỨC (KNOWLEDGE BASE) -->
+        <Grid>
+            <Grid.Style>
+                <Style TargetType="Grid" BasedOn="{StaticResource ScreenPanelStyle}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding SelectedScreen.Key}" Value="{x:Static vm:ScreenKey.KnowledgeBase}">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Style="{StaticResource CardStyle}" Padding="12" Margin="0,0,0,12">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Lọc tri thức:" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,10,0" />
+                    <TextBox Width="360" Text="{Binding KnowledgeFilter, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Lọc theo mã QPN, model, khách hàng, lỗi hoặc nguyên nhân…" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="12">
+                <DataGrid ItemsSource="{Binding KnowledgeItems}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="MÃ QPN" Binding="{Binding Code}" Width="160" />
+                        <DataGridTextColumn Header="MODEL" Binding="{Binding Model}" Width="100" />
+                        <DataGridTextColumn Header="KHÁCH HÀNG" Binding="{Binding Customer}" Width="110" />
+                        <DataGridTextColumn Header="LỖI" Binding="{Binding Defect}" Width="180" />
+                        <DataGridTextColumn Header="NGUYÊN NHÂN" Binding="{Binding Cause}" MinWidth="155" Width="*" />
+                        <DataGridTextColumn Header="CẢI TIẾN" Binding="{Binding Improvement}" MinWidth="155" Width="*" />
+                        <DataGridTextColumn Header="TRẠNG THÁI" Binding="{Binding StatusLabel}" Width="100" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </Grid>
+
+        <!-- 12. BÁO CÁO (REPORTS — CLOSEDXML EXCEL EXPORT) -->
+        <Grid>
+            <Grid.Style>
+                <Style TargetType="Grid" BasedOn="{StaticResource ScreenPanelStyle}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding SelectedScreen.Key}" Value="{x:Static vm:ScreenKey.Reports}">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Style="{StaticResource CardStyle}" Padding="16" Margin="0,0,0,12">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Xuất báo cáo Excel (.xlsx)" Style="{StaticResource PrimaryButtonStyle}"
+                            Click="OnExportExcelReport" IsEnabled="{Binding CanStartOperation}" />
+                    <StackPanel>
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,12,0" Text="Xuất báo cáo chất lượng đa sheet (Tổng quan, Danh sách QPN, Thiếu tài liệu, Deadlines)" FontWeight="SemiBold" FontSize="15" />
+                        <TextBlock TextWrapping="Wrap" Text="Số liệu lấy trực tiếp từ cơ sở dữ liệu SQLite hiện tại, không dùng dữ liệu giả."
+                                   Foreground="{DynamicResource MutedTextBrush}" FontSize="14" Margin="0,4,0,0" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="18">
+                <StackPanel>
+                    <TextBlock Text="Tổng hợp số liệu hiện tại" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,14" />
+                    <UniformGrid Columns="3">
+                        <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="8" Padding="14" Margin="0,0,10,10">
+                            <StackPanel>
+                                <TextBlock Text="{Binding TotalCount}" FontSize="22" FontWeight="Bold" />
+                                <TextBlock Text="Tổng số QPN" Foreground="{DynamicResource MutedTextBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="8" Padding="14" Margin="0,0,10,10">
+                            <StackPanel>
+                                <TextBlock Text="{Binding CompleteCount}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" />
+                                <TextBlock Text="Đủ tài liệu (QPN + Đối sách)" Foreground="{DynamicResource MutedTextBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="8" Padding="14" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="{Binding MissingDocumentCount}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource WarningBrush}" />
+                                <TextBlock Text="Thiếu tài liệu" Foreground="{DynamicResource MutedTextBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="8" Padding="14" Margin="0,0,10,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding OverdueCount}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" />
+                                <TextBlock Text="Deadline quá hạn" Foreground="{DynamicResource MutedTextBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="8" Padding="14" Margin="0,0,10,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding DueSoonCount}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource WarningBrush}" />
+                                <TextBlock Text="Deadline sắp đến hạn" Foreground="{DynamicResource MutedTextBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="8" Padding="14">
+                            <StackPanel>
+                                <TextBlock Text="{Binding ClosedCount}" FontSize="22" FontWeight="Bold" />
+                                <TextBlock Text="QPN đã đóng" Foreground="{DynamicResource MutedTextBrush}" />
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- 13. NHẬT KÝ HOẠT ĐỘNG (ACTIVITY LOG) -->
+        <Grid>
+            <Grid.Style>
+                <Style TargetType="Grid" BasedOn="{StaticResource ScreenPanelStyle}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding SelectedScreen.Key}" Value="{x:Static vm:ScreenKey.ActivityLog}">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Border Style="{StaticResource CardStyle}" Padding="14">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Right" Content="Làm mới" Style="{StaticResource SecondaryButtonStyle}" Click="OnRefresh" IsEnabled="{Binding CanStartOperation}" />
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,12,0" Text="Nhật ký hoạt động hợp nhất (Hệ thống, Ghép tài liệu, Nhập danh sách)" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <DataGrid ItemsSource="{Binding ActivityLogs}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="THỜI GIAN" Binding="{Binding CreatedAt, StringFormat='{}{0:dd/MM/yyyy HH:mm:ss}'}" Width="185" />
+                            <DataGridTextColumn Header="NGUỒN" Binding="{Binding Source}" Width="90" />
+                            <DataGridTextColumn Header="LOẠI" Binding="{Binding Kind}" Width="120" />
+                            <DataGridTextColumn Header="NỘI DUNG" Binding="{Binding Message}" MinWidth="155" Width="*" />
+                            <DataGridTextColumn Header="CHI TIẾT" Binding="{Binding Details}" Width="180" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- 14. GIÁM SÁT THƯ MỤC (FOLDER MONITOR & WATCHER) -->
+        <Grid>
+            <Grid.Style>
+                <Style TargetType="Grid" BasedOn="{StaticResource ScreenPanelStyle}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding SelectedScreen.Key}" Value="{x:Static vm:ScreenKey.FolderMonitor}">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Style="{StaticResource CardStyle}" Padding="12" Margin="0,0,0,12">
+                <WrapPanel VerticalAlignment="Center">
+                    <Button Content="Thêm thư mục giám sát" Style="{StaticResource PrimaryButtonStyle}" Click="OnAddWatchFolder" IsEnabled="{Binding CanStartOperation}" Margin="0,0,8,6" />
+                    <Button Content="Quét tất cả thư mục" Style="{StaticResource SecondaryButtonStyle}" Click="OnScanAllFolders" IsEnabled="{Binding CanStartOperation}" Margin="0,0,8,6" />
+                    <Button Content="Bật / Tắt giám sát thời gian thực" Style="{StaticResource SecondaryButtonStyle}" Click="OnToggleLiveWatch" Margin="0,0,8,6" />
+                    <Button Content="Bật / Tắt thư mục chọn" Style="{StaticResource SecondaryButtonStyle}" Click="OnToggleFolderEnabled" IsEnabled="{Binding CanStartOperation}" Margin="0,0,8,6" />
+                    <Button Content="Gỡ thư mục" Style="{StaticResource SecondaryButtonStyle}" Click="OnRemoveFolder" IsEnabled="{Binding CanStartOperation}" Margin="0,0,12,6" />
+                    <TextBlock Margin="0,0,0,6" Text="{Binding WatchStatusLabel}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                </WrapPanel>
+            </Border>
+
+            <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="12">
+                <DataGrid x:Name="WatchFoldersGrid" ItemsSource="{Binding WatchFolders}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="55" />
+                        <DataGridTextColumn Header="ĐƯỜNG DẪN THƯ MỤC" Binding="{Binding Path}" MinWidth="180" Width="*" />
+                        <DataGridTextColumn Header="LOẠI" Binding="{Binding Kind}" Width="110" />
+                        <DataGridTextColumn Header="QUÉT THƯ MỤC CON" Binding="{Binding Recursive}" Width="160" />
+                        <DataGridTextColumn Header="ĐANG BẬT" Binding="{Binding IsEnabled}" Width="90" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </Grid>
+
+        <!-- 15. CÀI ĐẶT & SAO LƯU (SETTINGS, HEALTH CHECK & BACKUP) -->
+        <Grid>
+            <Grid.Style>
+                <Style TargetType="Grid" BasedOn="{StaticResource ScreenPanelStyle}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding SelectedScreen.Key}" Value="{x:Static vm:ScreenKey.Settings}">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Style="{StaticResource CardStyle}" Padding="14" Margin="0,0,0,12">
+                <StackPanel>
+                    <Expander Header="API key dùng chung · Trợ lý AI và Chuẩn hóa QPN" Margin="0,0,0,12"
+                              Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold">
+                        <StackPanel Margin="0,8,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="0.7*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,8,0">
+                                    <TextBlock Text="API key" />
+                                    <PasswordBox x:Name="ApiPassword" Padding="8" Height="40" VerticalContentAlignment="Center"
+                                        Background="{DynamicResource SurfaceBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+                                        BorderBrush="{DynamicResource BorderBrush}" CaretBrush="{DynamicResource TextPrimaryBrush}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                                    <TextBlock Text="Base URL" />
+                                    <TextBox x:Name="ApiUrl" Text="https://api.openai.com/v1" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Margin="0,0,8,0">
+                                    <TextBlock Text="Model" />
+                                    <TextBox x:Name="ApiModel" Text="gpt-4o-mini" />
+                                </StackPanel>
+                                <Button Grid.Column="3" VerticalAlignment="Bottom" Content="Lưu khóa" Click="SaveApi" Style="{StaticResource PrimaryButtonStyle}"/>
+                                <Button Grid.Column="4" VerticalAlignment="Bottom" Content="Xóa khóa" Margin="6,0,0,0" Click="ClearApi" />
+                            </Grid>
+                            <TextBlock x:Name="ApiInfo" FontWeight="Normal" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Expander>
+                    <TextBlock Text="Thư mục nguồn tài liệu (QPN &amp; Đối sách)" FontWeight="SemiBold" FontSize="15" Margin="0,0,0,8" />
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Thư mục QPN:" VerticalAlignment="Center" FontWeight="SemiBold" />
+                        <TextBox Grid.Column="1" Text="{Binding QpnFolderPath, Mode=OneWay}" IsReadOnly="True" Margin="0,0,8,0"
+                                 ToolTip="Thư mục gốc chứa tài liệu QPN (tự động quét chỉ đọc)" />
+                        <Button Grid.Column="2" Content="Chọn thư mục QPN" Style="{StaticResource SecondaryButtonStyle}"
+                                Click="OnSelectQpnFolder" IsEnabled="{Binding CanStartOperation}" Margin="0,0,6,0" />
+                        <Button Grid.Column="3" Content="Mở" Style="{StaticResource SecondaryButtonStyle}" Click="OnOpenQpnFolder" />
+                    </Grid>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Thư mục Đối sách:" VerticalAlignment="Center" FontWeight="SemiBold" />
+                        <TextBox Grid.Column="1" Text="{Binding CountermeasureFolderPath, Mode=OneWay}" IsReadOnly="True" Margin="0,0,8,0"
+                                 ToolTip="Thư mục gốc chứa tài liệu Đối sách (tự quét &amp; tự ghép mã QPN)" />
+                        <Button Grid.Column="2" Content="Chọn thư mục Đối sách" Style="{StaticResource SecondaryButtonStyle}"
+                                Click="OnSelectCountermeasureFolder" IsEnabled="{Binding CanStartOperation}" Margin="0,0,6,0" />
+                        <Button Grid.Column="3" Content="Mở" Style="{StaticResource SecondaryButtonStyle}" Click="OnOpenCountermeasureFolder" />
+                    </Grid>
+                    <WrapPanel>
+                        <Button Margin="0,0,0,6" Content="Quét ngay thư mục QPN &amp; Đối sách" Style="{StaticResource PrimaryButtonStyle}"
+                                Click="OnScanConfiguredFolders" IsEnabled="{Binding CanStartOperation}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="14" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Cơ sở dữ liệu cục bộ (SQLite WAL)" FontWeight="SemiBold" FontSize="15" />
+                    <TextBlock TextWrapping="Wrap" Text="{Binding DatabasePath}" Foreground="{DynamicResource MutedTextBrush}" FontFamily="Cascadia Mono, Consolas" FontSize="14" Margin="0,4,0,10" />
+                    <WrapPanel>
+                        <Button Content="Sao lưu DB ngay (Backup API)" Style="{StaticResource PrimaryButtonStyle}" Click="OnBackupNow" IsEnabled="{Binding CanStartOperation}" Margin="0,0,8,6" />
+                        <Button Margin="0,0,0,6" Content="Kiểm tra sức khỏe DB &amp; Office" Style="{StaticResource SecondaryButtonStyle}" Click="OnRunHealthCheck" IsEnabled="{Binding CanStartOperation}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <UniformGrid Grid.Row="2" Columns="2" Margin="0,0,0,12">
+                <Border Style="{StaticResource CardStyle}" Padding="14" Margin="0,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="Kiểm tra sức khỏe dữ liệu" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <TextBlock Text="{Binding HealthReportText}" TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas" FontSize="13" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardStyle}" Padding="14" Margin="8,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Môi trường Microsoft Office &amp; WebView2" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <TextBlock Text="{Binding OfficeProbeText}" TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas" FontSize="13" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Border MinHeight="200" MaxHeight="360" Grid.Row="3" Style="{StaticResource CardStyle}" Padding="14">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Lịch sử sao lưu (backup_history)" FontWeight="SemiBold" Margin="0,0,0,8" />
+                    <DataGrid ItemsSource="{Binding Backups}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="55" />
+                            <DataGridTextColumn Header="TỆP SAO LƯU" Binding="{Binding Path}" MinWidth="155" Width="*" />
+                            <DataGridTextColumn Header="DUNG LƯỢNG (B)" Binding="{Binding SizeBytes, StringFormat='{}{0:N0}'}" Width="140" />
+                            <DataGridTextColumn Header="LOẠI" Binding="{Binding Status}" Width="90" />
+                            <DataGridTextColumn Header="THỜI GIAN" Binding="{Binding CreatedAt, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Width="160" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+                </Grid>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

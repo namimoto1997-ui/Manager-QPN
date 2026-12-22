@@ -37,8 +37,15 @@ public partial class ImportDialog : Window
     {
         try
         {
-            await using var stream = File.OpenRead(_filePath);
-            _sheets = await _reader.ListSheetsAsync(stream, previewRowCount: 8);
+            _sheets = await Task.Run(async () =>
+            {
+                await using var stream = new FileStream(
+                    _filePath,
+                    FileMode.Open,
+                    FileAccess.Read,
+                    FileShare.ReadWrite | FileShare.Delete);
+                return await _reader.ListSheetsAsync(stream, previewRowCount: 8);
+            });
             SheetCombo.ItemsSource = _sheets.Select(s => s.Name).ToList();
             if (_sheets.Count == 0)
             {

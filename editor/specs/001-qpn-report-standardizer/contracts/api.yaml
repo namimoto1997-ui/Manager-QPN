@@ -1,0 +1,195 @@
+openapi: 3.1.0
+info:
+  title: QPN Report Standardizer API
+  version: 1.0.0
+  description: API for uploading, AI-classifying, editing, previewing, and exporting standardized 7-section QPN reports.
+
+paths:
+  /api/health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: Service is healthy
+
+  /api/sessions/upload:
+    post:
+      summary: Upload a .pptx QPN report to start a session (max 50MB)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Session created with source file summary
+        "400":
+          description: Invalid file type (.pptx required) or corrupted OpenXML
+        "413":
+          description: File exceeds 50MB limit
+
+  /api/sessions/{session_id}/standardize:
+    post:
+      summary: Run AI classification to map source .pptx into the 7-section StandardizedReport
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mode:
+                  type: string
+                  enum: [offline, online]
+                  default: offline
+                api_key:
+                  type: string
+                api_base_url:
+                  type: string
+                model:
+                  type: string
+      responses:
+        "200":
+          description: StandardizedReport JSON
+        "404":
+          description: Session not found
+
+  /api/sessions/{session_id}:
+    get:
+      summary: Get current StandardizedReport for a session
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: StandardizedReport JSON
+
+  /api/sessions/{session_id}/report:
+    put:
+      summary: Update StandardizedReport (edits, block moves, Section 5 slide changes)
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Updated StandardizedReport JSON
+
+  /api/sessions/{session_id}/images:
+    post:
+      summary: Upload a new QPN image for a section (PNG/JPG/JPEG/WEBP, max 10MB)
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Returns image_id and image_url
+        "400":
+          description: Unsupported image format (allowed PNG/JPG/JPEG/WEBP)
+        "413":
+          description: Image exceeds 10MB limit
+
+  /api/sessions/{session_id}/media/{media_id}:
+    get:
+      summary: Serve an extracted or uploaded image
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: media_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Image binary
+
+  /api/sessions/{session_id}/translate:
+    post:
+      summary: Optional on-demand translation of a text block (e.g. Korean -> Vietnamese)
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text:
+                  type: string
+                target_lang:
+                  type: string
+                  default: vi
+                api_key:
+                  type: string
+                api_base_url:
+                  type: string
+                model:
+                  type: string
+      responses:
+        "200":
+          description: Translated text result
+
+  /api/sessions/{session_id}/export:
+    post:
+      summary: Generate and download standardized 7-section .pptx file
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Binary .pptx file download
+          content:
+            application/vnd.openxmlformats-officedocument.presentationml.presentation:
+              schema:
+                type: string
+                format: binary
