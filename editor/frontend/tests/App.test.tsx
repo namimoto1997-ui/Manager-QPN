@@ -39,7 +39,16 @@ describe("QPN Report Standardizer App", () => {
       table_count: 0,
       has_korean: false,
     });
-    vi.spyOn(client, "standardizeReport").mockResolvedValue(mockReport);
+    const coverReport = structuredClone(mockReport);
+    const title = coverReport.sections[0].slides[0];
+    const base = coverReport.sections[1].slides[0].blocks[0];
+    title.blocks = [
+      {...base, id:"heading", cover_role:"heading", text:"ĐỐI SÁCH CẢI TIẾN MODEL A165\nLỖI Xước"},
+      {...base, id:"approval", cover_role:"approval", kind:"table", text:null,
+       rows:[["Approval","Creator","Check","Confirm"],["","","",""],["Position","PIC","Manager","Manager"],["Date","","",""]]},
+    ];
+    coverReport.metadata.report_title = title.blocks[0].text!;
+    vi.spyOn(client, "standardizeReport").mockResolvedValue(coverReport);
     vi.spyOn(client, "updateReport").mockResolvedValue(mockReport);
 
     const { container } = render(<App />);
@@ -54,6 +63,14 @@ describe("QPN Report Standardizer App", () => {
 
     fireEvent.click(await screen.findByText("Sửa 7 mục →"));
     await waitFor(() => expect(screen.getByTestId("slide-preview")).toHaveAttribute("data-section-id", "title"));
+
+    const preview = screen.getByTestId("slide-preview");
+    expect(preview.querySelector("td")?.rowSpan).toBe(2);
+    expect(preview).toHaveTextContent("Approval");
+    fireEvent.change(screen.getByLabelText("Model"), {target:{value:"B725 REAR"}});
+    fireEvent.change(screen.getByLabelText("Lỗi QPN"), {target:{value:"XƯỚC VỎ"}});
+    expect(preview.querySelector(".cover-sheet > div")?.textContent)
+      .toBe("ĐỐI SÁCH CẢI TIẾN MODEL B725 REAR\nLỖI XƯỚC VỎ");
 
     fireEvent.click(screen.getByRole("tab", { name: /3\. Nguyên nhân/i }));
     expect(screen.getByTestId("slide-preview")).toHaveAttribute("data-section-id", "root_cause");

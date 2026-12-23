@@ -120,8 +120,7 @@ export const SectionEditor: React.FC<Props> = ({
         >
           <label style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: "4px" }}>
             <span style={{ fontWeight: 600 }}>Tiêu đề báo cáo</span>
-            <input
-              type="text"
+            <textarea rows={2}
               value={metadata.report_title}
               onChange={(e) => onUpdateMetadata({ ...metadata, report_title: e.target.value })}
               style={inputStyle}
@@ -289,7 +288,7 @@ export const SectionEditor: React.FC<Props> = ({
           Chưa có khối nội dung nào ở phần này. Dùng nút <strong>+ Văn bản</strong>, <strong>+ Ảnh QPN</strong> hoặc <strong>+ Bảng</strong> ở trên để bổ sung.
         </div>
       ) : (
-        slide?.blocks.map((blk) => (
+        slide?.blocks.filter(b => b.cover_role !== "merged_defect").map((blk) => (
           <div
             key={blk.id}
             style={{
@@ -324,7 +323,7 @@ export const SectionEditor: React.FC<Props> = ({
                 {blk.kind === "text" ? "Văn bản" : blk.kind === "image" ? "Ảnh QPN" : "Bảng biểu"}
                 {blk.source_slide ? ` · Slide #${blk.source_slide}` : ""}
               </span>
-              <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+              {!blk.cover_role && <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                 <select
                   aria-label="Chuyển sang mục khác"
                   value={section.section_id}
@@ -352,7 +351,7 @@ export const SectionEditor: React.FC<Props> = ({
                 >
                   <Trash2 size={14} />
                 </button>
-              </div>
+              </div>}
             </div>
 
             {blk.kind === "text" && (
@@ -447,7 +446,7 @@ export const SectionEditor: React.FC<Props> = ({
                     ))}
                   </tbody>
                 </table>
-                <div style={{ display: "flex", gap: "6px" }}>
+                {!blk.cover_role && <div style={{ display: "flex", gap: "6px" }}>
                   <button
                     type="button"
                     onClick={() => {
@@ -471,7 +470,7 @@ export const SectionEditor: React.FC<Props> = ({
                       - Bớt hàng
                     </button>
                   )}
-                </div>
+                </div>}
               </div>
             )}
           </div>

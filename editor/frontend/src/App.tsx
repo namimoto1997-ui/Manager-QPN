@@ -183,8 +183,10 @@ export const App: React.FC = () => {
       ...markedSec,
       status: hasAnyContent ? ("edited" as const) : ("missing" as const),
     };
+    const heading = finalSec.slides[0]?.blocks.find(b=>b.cover_role==="heading");
     persistReport({
       ...report,
+      metadata: heading ? {...report.metadata,report_title:heading.text ?? ""} : report.metadata,
       sections: report.sections.map((s) =>
         s.section_id === activeSection.section_id ? finalSec : s
       ),
@@ -207,11 +209,26 @@ export const App: React.FC = () => {
 
   const handleUpdateMetadata = (nextMeta: ReportMetadata) => {
     if (!report) return;
+    const model = nextMeta.model_name.trim();
+    const defect = nextMeta.defect_name.trim();
+    if (nextMeta.model_name !== report.metadata.model_name || nextMeta.defect_name !== report.metadata.defect_name) {
+      const lines = nextMeta.report_title.split(/\n(?=LỖI\s)/i);
+      if (nextMeta.model_name !== report.metadata.model_name) {
+        lines[0] = "ĐỐI SÁCH CẢI TIẾN" + (model ? " MODEL " + model : "");
+      }
+      if (nextMeta.defect_name !== report.metadata.defect_name) {
+        lines.splice(1, lines.length, ...(defect ? ["LỖI " + defect] : []));
+      }
+      nextMeta = {...nextMeta, report_title:lines.join("\n")};
+    }
     persistReport({
       ...report,
       metadata: nextMeta,
       sections: report.sections.map((s) =>
-        s.section_id === "title" ? { ...s, status: "edited" } : s
+        s.section_id === "title" ? { ...s, status: "edited", slides: s.slides.map((sl,i) =>
+          i ? sl : {...sl, preview_dirty:true, blocks:sl.blocks.map(b =>
+            b.cover_role === "heading" ? {...b,text:nextMeta.report_title} : b)}
+        ) } : s
       ),
     });
   };

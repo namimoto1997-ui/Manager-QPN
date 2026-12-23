@@ -57,26 +57,9 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
-.qpn-workspace {
-  display: grid;
-  grid-template-columns: 270px minmax(360px, 470px) 1fr;
-  gap: 16px;
-  align-items: start;
-}
-
-@media (max-width: 1160px) {
-  .qpn-workspace {
-    grid-template-columns: 240px 1fr;
-  }
+@media (max-width: 800px) {
   .qpn-preview-pane {
-    grid-column: 1 / -1;
     position: static !important;
-  }
-}
-
-@media (max-width: 780px) {
-  .qpn-workspace {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -225,3 +208,27 @@ html[data-theme=dark] {
 .form-sheet section>div{flex:1;min-height:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:5px}
 .form-sheet img{display:block;width:100%;height:95%;object-fit:contain}
 .form-sheet td{border:1px solid #ccd6df;padding:3px}
+
+.cover-sheet {
+  position:absolute; inset:0; container-type:inline-size;
+  background:white; color:black; text-align:center;
+  font: bold 1em "Times New Roman", serif;
+}
+.cover-sheet > div {
+  position:absolute; inset:10.8% 3.2% 50%;
+  display:grid; place-items:center; white-space:pre-line;
+  font-size:3.333cqw; line-height:1.17;
+  border-block:1px solid #878787;
+}
+.cover-sheet table {
+  position:absolute; left:52.7%; top:58.7%; width:44.9%; height:34.9%;
+  border-collapse:collapse; table-layout:fixed; font:inherit; font-size:1.528cqw;
+}
+.cover-sheet td {border:1px solid black; padding:0; text-align:center; color:black; background:white}
+.cover-sheet tr:first-child td:first-child {width:27.62%}
+.cover-sheet tr:nth-child(2) {height:40%}
+
+.status-sheet > strong {inset:3.05% 3.2% auto; padding-left:1.3%}
+.status-sheet > b {left:3.5%; top:24.85%; width:9.55%; height:17.95%; border-width:.23cqw}
+.status-sheet::before {left:14.45%; top:12.5%; height:73.2%}
+.status-sheet .insert-area {inset:13.5% 3.7% 3% 15.9%}

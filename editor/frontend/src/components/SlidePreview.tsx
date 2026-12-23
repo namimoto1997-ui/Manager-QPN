@@ -14,6 +14,19 @@ interface Props {
   slideH?: number;
 }
 
+function FormContent({blocks}: {blocks: ContentBlock[]}) {
+  const columns = blocks.some(b=>b.column===1) ? [0,1] : [0];
+  return (
+      <div className="insert-area">
+      {columns.map(i=><section key={i}>
+        {blocks.filter(block=>(block.column??0)===i).map(block=>
+          <div key={block.id}>{block.image_url?<><img alt={block.caption||"Ảnh"} src={block.image_url}/>{block.caption}</>:
+            block.rows?<table><tbody>{block.rows.map((row,j)=><tr key={j}>{row.map((v,k)=><td key={k}>{v}</td>)}</tr>)}</tbody></table>:block.text}</div>)}
+      </section>)}
+      </div>
+  );
+}
+
 export const SlidePreview: React.FC<Props> = ({
   section,
   slideIndex,
@@ -21,6 +34,7 @@ export const SlidePreview: React.FC<Props> = ({
   slideW = 25.4,
   slideH = 14.3,
 }) => {
+  const [failedImage, setFailedImage] = React.useState<string>();
   const safeIndex = Math.min(Math.max(slideIndex, 0), section.slides.length - 1);
   const slide: SectionSlide = section.slides[safeIndex] ?? {
     id: "empty",
@@ -30,30 +44,35 @@ export const SlidePreview: React.FC<Props> = ({
 
   if (slide.template) {
     const improvement = slide.template==="improvement";
-    const columns = slide.blocks.some(b=>b.column===1) ? [0,1] : [0];
     return <div className="form-sheet" data-testid="slide-preview" style={{aspectRatio:slideW/slideH}}>
       <strong>{slide.subtitle || (improvement?"4. ĐỐI SÁCH CẢI TIẾN":"5. ĐỐI SÁCH KIỂM SOÁT")}</strong>
       <b>Đối sách<br/>{improvement?"cải tiến":"kiểm soát"}</b>
       <div className="intops-mark" role="img" aria-label="INTOPS"/>
-      <div className="insert-area">
-      {columns.map(i=><section key={i}>
-        {slide.blocks.filter(block=>(block.column??0)===i).map(block=>
-          <div key={block.id}>{block.image_url?<><img alt={block.caption||"Ảnh"} src={block.image_url}/>{block.caption}</>:
-            block.rows?<table><tbody>{block.rows.map((row,j)=><tr key={j}>{row.map((v,k)=><td key={k}>{v}</td>)}</tr>)}</tbody></table>:block.text}</div>)}
-      </section>)}
-      </div>
+      <FormContent blocks={slide.blocks}/>
     </div>;
   }
 
-  const positionedBlocks = slide.blocks.filter(
+  const cover = section.section_id === "title" && safeIndex === 0;
+  const heading = slide.blocks.find(b => b.cover_role === "heading");
+  const approval = slide.blocks.find(b => b.cover_role === "approval")?.rows;
+  // Layout/master shapes are absent from the extracted slide blocks.
+  const status = section.section_id === "current_status" && slide.blocks.length > 0;
+  const blocks = slide.blocks.filter(b => {
+    if (cover) return !b.cover_role;
+    if (!status || b.kind !== "text") return true;
+    const label = b.text?.trim().replace(/\s+/g, " ") ?? "";
+    return !(/^1[.)]\s*HIỆN TRẠNG$/i.test(label) && (b.y ?? 0) < .13 * slideH)
+      && !(/^HIỆN TRẠNG$/i.test(label) && (b.x ?? 0) < .15 * slideW);
+  });
+  const positionedBlocks = blocks.filter(
     (b) => (b.w ?? 0) > 0 && (b.h ?? 0) > 0
   );
-  const flowBlocks = slide.blocks.filter(
+  const flowBlocks = blocks.filter(
     (b) => !((b.w ?? 0) > 0 && (b.h ?? 0) > 0)
   );
 
   // Pixel-identical PowerPoint PNG preview when available and not locally modified
-  if (slide.preview_image_url && !slide.preview_dirty) {
+  if (slide.preview_image_url && !slide.preview_dirty && slide.preview_image_url !== failedImage) {
     return (
       <div
         data-testid="slide-preview"
@@ -70,6 +89,7 @@ export const SlidePreview: React.FC<Props> = ({
       >
         <img
           src={slide.preview_image_url}
+          onError={() => setFailedImage(slide.preview_image_url ?? undefined)}
           alt={`Preview ${section.title}`}
           style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
         />
@@ -78,9 +98,10 @@ export const SlidePreview: React.FC<Props> = ({
   }
 
   // Original-form positioned canvas when blocks carry real coordinates from source .pptx
-  if (positionedBlocks.length > 0) {
+  if (cover || status || positionedBlocks.length > 0) {
     return (
       <div
+        className={status ? "form-sheet status-sheet" : undefined}
         data-testid="slide-preview"
         data-section-id={section.section_id}
         style={{
@@ -94,21 +115,35 @@ export const SlidePreview: React.FC<Props> = ({
           overflow: "hidden",
         }}
       >
+        {status && <>
+          <strong>1. HIỆN TRẠNG</strong>
+          <b>Hiện<br/>trạng</b>
+        </>}
+        {cover && <div className="cover-sheet">
+          <div>{heading?.text ?? metadata.report_title}</div>
+          {approval && <table><tbody>{approval.map((row,i) =>
+            <tr key={i}>{row.map((value,j) =>
+              i===1 && j===0 && !value ? null :
+              <td key={j} rowSpan={i===0 && j===0 && approval.length>1 && !approval[1][0] ? 2 : 1}>{value}</td>
+            )}</tr>
+          )}</tbody></table>}
+        </div>}
         {positionedBlocks.map((blk: ContentBlock) => {
           const leftPct = ((blk.x ?? 0) / slideW) * 100;
           const topPct = ((blk.y ?? 0) / slideH) * 100;
           const widthPct = ((blk.w ?? 1) / slideW) * 100;
           const heightPct = ((blk.h ?? 1) / slideH) * 100;
 
+          const fit = status && positionedBlocks.length === 1 && (leftPct < 15 || topPct < 12);
           return (
             <div
               key={blk.id}
               style={{
                 position: "absolute",
-                left: `${leftPct}%`,
-                top: `${topPct}%`,
-                width: `${widthPct}%`,
-                height: `${heightPct}%`,
+                left: fit ? "15.9%" : `${leftPct}%`,
+                top: fit ? "13.5%" : `${topPct}%`,
+                width: fit ? "80.4%" : `${widthPct}%`,
+                height: fit ? "83.5%" : `${heightPct}%`,
                 overflow: "hidden",
                 boxSizing: "border-box",
                 background: blk.fill_hex || "transparent",
@@ -155,11 +190,12 @@ export const SlidePreview: React.FC<Props> = ({
           );
         })}
 
-        {flowBlocks.length > 0 && (
+        {status && flowBlocks.length > 0 && <FormContent blocks={flowBlocks}/>}
+        {!status && flowBlocks.length > 0 && (
           <div
             style={{
               position: "absolute",
-              right: "2%",
+              right: cover ? "51%" : "2%",
               bottom: "2%",
               maxWidth: "46%",
               background: "rgba(255,255,255,0.94)",

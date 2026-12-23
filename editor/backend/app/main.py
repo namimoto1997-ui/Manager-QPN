@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+from .cover import prepare_cover
 from .classifier import classify_offline, classify_online_with_fallback, translate_text_optional
 from .models import (
     RuleItem,
@@ -175,6 +176,7 @@ async def standardize_session(
                     sl.preview_image_url = preview_map[sl.source_slide]
                     sl.preview_dirty = False
 
+    prepare_cover(report)
     save_report(report)
     return report
 

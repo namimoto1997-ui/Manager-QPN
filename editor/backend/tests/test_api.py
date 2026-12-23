@@ -260,3 +260,59 @@ def test_supplement_selective_export(tmp_path, monkeypatch):
     assert "SELECTED" in texts and "EXCLUDED" not in texts
     assert any(s.has_table and s.table.cell(0, 0).text == "CHECK" for s in shapes)
     assert any(s.shape_type == 13 and s.name != "INTOPS" and s.left > output.slide_width/2 for s in shapes)
+
+
+def test_cover_layout_and_reimport(tmp_path, monkeypatch):
+    monkeypatch.setenv("QPN_SESSIONS_DIR", str(tmp_path / "sessions"))
+    monkeypatch.setenv("QPN_DISABLE_COM_RENDER", "1")
+    client = TestClient(app)
+    deck = Presentation(io.BytesIO(_make_pptx_bytes()))
+    deck.slides[0].shapes[0].text = "ĐỐI SÁCH CẢI TIẾN B725 REAR LỖI XƯỚC VỎ REAR"
+    buf = io.BytesIO()
+    deck.save(buf)
+    data = buf.getvalue()
+    for iteration in range(2):
+        sid = client.post("/api/sessions/upload", files={"file": ("demo.pptx", data)}).json()["session_id"]
+        base = f"/api/sessions/{sid}"
+        report = client.post(base+"/standardize", json={"mode":"offline"}).json()
+        slide = report["sections"][0]["slides"][0]
+        assert not slide["preview_image_url"]
+        assert report["metadata"]["model_name"] == "B725 REAR"
+        blocks = {b["cover_role"]: b for b in slide["blocks"]}
+        assert len(slide["blocks"]) == 2
+        assert blocks["heading"]["text"] == "ĐỐI SÁCH CẢI TIẾN MODEL B725 REAR\nLỖI XƯỚC VỎ REAR"
+        if iteration:
+            assert blocks["approval"]["rows"][1][1] == "TEST"
+        blocks["approval"]["rows"][1][1] = "TEST"
+        data = client.post(base+"/export-draft", json=report).content
+        ppt = Presentation(io.BytesIO(data))
+        shapes = ppt.slides[0].shapes
+        assert len([s for s in shapes if s.shape_type == 9]) == 2
+        assert len([s for s in shapes if s.has_table]) == 1
+        table = next(s for s in shapes if s.has_table)
+        assert table.left > ppt.slide_width/2 and table.top > ppt.slide_height/2
+        assert table.table.cell(0,0).span_height == 2
+        assert table.table.cell(1,1).text == "TEST"
+        title = next(s for s in shapes if s.name == "QPN Cover")
+        assert title.text == blocks["heading"]["text"]
+        assert all(p.alignment == 2 and p.runs[0].font.bold and
+                   p.runs[0].font.name == "Times New Roman" for p in title.text_frame.paragraphs)
+
+
+def test_cover_two_source_boxes(tmp_path, monkeypatch):
+    monkeypatch.setenv("QPN_SESSIONS_DIR", str(tmp_path / "sessions"))
+    monkeypatch.setenv("QPN_DISABLE_COM_RENDER", "1")
+    client = TestClient(app)
+    deck = Presentation(io.BytesIO(_make_pptx_bytes()))
+    page = deck.slides[0]
+    page.shapes[0].text = "ĐỐI SÁCH CẢI TIẾN MODEL C555 FRONT"
+    page.shapes.add_textbox(Cm(1), Cm(4), Cm(20), Cm(2)).text = "LỖI MẺ VỎ"
+    buf = io.BytesIO()
+    deck.save(buf)
+    sid = client.post("/api/sessions/upload", files={"file": ("demo.pptx", buf.getvalue())}).json()["session_id"]
+    base = f"/api/sessions/{sid}"
+    client.post(base+"/standardize", json={"mode":"offline"}).raise_for_status()
+    ppt = Presentation(io.BytesIO(client.post(base+"/export").content))
+    assert [s.text for s in ppt.slides[0].shapes if s.has_text_frame and s.text] == [
+        "ĐỐI SÁCH CẢI TIẾN MODEL C555 FRONT\nLỖI MẺ VỎ"
+    ]

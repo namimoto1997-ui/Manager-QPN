@@ -12,6 +12,7 @@ from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.enum.text import MSO_AUTO_SIZE, PP_ALIGN
 from pptx.util import Cm, Pt
 
+from .cover import draw_cover, prepare_cover
 from .models import ContentBlock, ReportSection, SectionSlide, SectionType, StandardizedReport
 from .storage import get_source_pptx_path, resolve_media_path
 
@@ -261,6 +262,12 @@ def _patch_slide_with_blocks(slide, report: StandardizedReport, slide_obj: Secti
                 cur_y += Cm(3.4)
 
 
+def _cover(slide, report, draft):
+    draw_cover(slide, report, draft, _iter_shapes_with_parent(slide.shapes))
+    extras = [b for b in draft.blocks if not b.cover_role]
+    _patch_slide_with_blocks(slide, report, draft.model_copy(update={"blocks": extras}))
+
+
 def _export_preserving_source(source_path: Path, report: StandardizedReport) -> bytes:
     prs = Presentation(str(source_path))
     orig_slides = list(prs.slides)
@@ -286,7 +293,10 @@ def _export_preserving_source(source_path: Path, report: StandardizedReport) -> 
                     sl = orig_slides[src_idx - 1]
                 else:
                     sl = _clone_slide(prs, orig_slides[src_idx - 1])
-                _patch_slide_with_blocks(sl, report, slide_obj)
+                if slide_obj is report.sections[0].slides[0]:
+                    _cover(sl, report, slide_obj)
+                else:
+                    _patch_slide_with_blocks(sl, report, slide_obj)
                 target_slides.append(sl)
             else:
                 # Newly added slide in Section 5 or filled missing section:
@@ -406,6 +416,9 @@ def _add_fallback_header_and_blocks(
     slide, section: ReportSection, slide_obj: SectionSlide, report: StandardizedReport
 ) -> None:
     w_cm = report.slide_w_cm or SLIDE_W_CM
+    if slide_obj is report.sections[0].slides[0]:
+        _cover(slide, report, slide_obj)
+        return
     if slide_obj.template:
         _template_body(slide, report, slide_obj)
         return
@@ -446,6 +459,9 @@ def _export_standalone_fallback(report: StandardizedReport) -> bytes:
 
 
 def export_report_to_pptx(report: StandardizedReport) -> bytes:
+    if not any(b.cover_role == "heading" for b in report.sections[0].slides[0].blocks):
+        report = report.model_copy(deep=True)
+        prepare_cover(report)
     try:
         source_path = get_source_pptx_path(report.session_id)
         return _export_preserving_source(source_path, report)

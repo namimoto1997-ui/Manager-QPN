@@ -14,6 +14,7 @@ export type SectionStatus = "populated" | "missing" | "needs_review" | "edited";
 export type ClassifierMode = "offline" | "online";
 
 export interface ContentBlock {
+  cover_role?: "heading" | "approval" | "merged_defect" | null;
   column?: 0 | 1;
   id: string;
   kind: BlockKind;

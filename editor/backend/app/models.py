@@ -32,6 +32,7 @@ SECTION_INDEX_MAP: dict[SectionType, int] = {s: o for s, o, _ in SECTION_ORDER}
 
 
 class ContentBlock(BaseModel):
+    cover_role: Optional[Literal["heading", "approval", "merged_defect"]] = None
     column: Literal[0, 1] = 0
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     kind: Literal["text", "image", "table"]
